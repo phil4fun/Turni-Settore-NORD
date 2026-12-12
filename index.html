@@ -12,6 +12,8 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23910021'/%3E%3Crect x='14' y='18' width='36' height='32' rx='5' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M14 28h36M24 12v10M40 12v10' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Turni Settore Nord</title>
+<meta name="author" content="Filippo D'Angelo">
+<meta name="copyright" content="© 2026 Filippo D'Angelo. Tutti i diritti riservati.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -660,7 +662,7 @@ function render(){
   $('#me').innerHTML=m?`<span>${m.n}<small class="mm"> · ${m.m}</small></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>`:`<span>Scegli l'agente</span>`;
   const hd=$('.top');if(hd)document.documentElement.style.setProperty('--hdr',Math.round(hd.getBoundingClientRect().bottom)+'px');
   const guest=home&&me&&me!==home?`<div class="cms" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><span>Stai vedendo i turni di <b>${nameOf(me)}</b></span><button class="btn" style="min-height:40px" data-act="home">Torna a ${nameOf(home)}</button></div>`:'';
-  $('#view').innerHTML=guest+({oggi:vOggi,settimana:vSett,mese:vMese,cerca:vCerca,tabella:vTab,ade:vAde})[tab]()+`<p class="muted foot">Dati aggiornati il ${D.updated}${FB.st!=='off'?`<br><span id="sync">${fbLine()}</span>`:''}</p>`;
+  $('#view').innerHTML=guest+({oggi:vOggi,settimana:vSett,mese:vMese,cerca:vCerca,tabella:vTab,ade:vAde})[tab]()+`<p class="muted foot">Dati aggiornati il ${D.updated}<br>© 2026 Filippo D'Angelo${FB.st!=='off'?`<br><span id="sync">${fbLine()}</span>`:''}</p>`;
 }
 function openSheet(){
   const l=BASE.filter(a=>a.m).slice().sort((a,b)=>a.n<b.n?-1:1);
