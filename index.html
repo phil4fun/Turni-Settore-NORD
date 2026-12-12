@@ -189,6 +189,24 @@ td.s.cb{box-shadow:inset 0 0 0 2px var(--brand-ink)}
 .chips button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
 .ck input{width:22px;height:22px;accent-color:var(--brand)}
+.ml textarea,.ml input[type=text],.ml input[type=email],.ml input[type=tel],.ml input[type=date]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 12px;font:inherit;font-size:16px;text-transform:none}
+.ml input[type=date]{padding:0 12px}
+.ml textarea.mlb{min-height:260px;font:15px/1.4 var(--body)!important;white-space:pre-wrap}
+.ml textarea{min-height:120px;resize:vertical;line-height:1.35}
+.ml .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ml .prev{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.ml .prev b{display:block;margin-bottom:6px}
+.ml .lbl{font-size:13px;color:var(--muted);margin-bottom:-4px}
+.ml .act .ol{background:#0f6cbd;border-color:#0f6cbd;color:#fff}
+.sheet#mlsh{z-index:45}
+.ml .pt{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ml .pt b{font:700 16px var(--display)}
+.ml .ptr{display:flex;gap:6px}.ml .ptr input{flex:1}
+.ml .ptx{flex:none;width:48px;border:1px solid var(--hol);color:var(--hol);background:var(--surface);border-radius:12px;font-size:22px;font-weight:700}
+.ml .mladd{min-height:44px;border:1px dashed var(--brand);background:none;color:var(--brand);border-radius:12px;font-weight:700}
+.ml .pg{display:grid;grid-template-columns:minmax(0,38%) 1fr;gap:8px;align-items:center}
+.ml .pg b{font:700 15px var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mlbtn{width:100%;min-height:48px;border-radius:12px;border:1px dashed var(--brand);background:var(--brand-soft);color:var(--brand-ink);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
 .rst{display:grid;gap:10px}
 .rst summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--brand);cursor:pointer}
 .rst[open]{display:grid}
@@ -307,6 +325,7 @@ table.adec tbody tr:last-child td{border-bottom:0}
 <div class="sheet" id="cmsh" hidden role="dialog" aria-modal="true" aria-labelledby="cm-t"><div class="p ed" id="cm"></div></div>
 <div class="sheet" id="tlsh" hidden role="dialog" aria-modal="true" aria-labelledby="tl-t"><div class="p ed" id="tl"></div></div>
 <div class="sheet" id="edsh" hidden role="dialog" aria-modal="true" aria-labelledby="ed-t"><div class="p ed" id="ed"></div></div>
+<div class="sheet" id="mlsh" hidden role="dialog" aria-modal="true" aria-labelledby="ml-t"><div class="p ed ml" id="ml"></div></div>
 
 <script>
 (function(){
@@ -427,6 +446,7 @@ async function fbStart(){
             if(SW[m]&&SW[m][k]){(up.s[m]=up.s[m]||{})[k]=SW[m][k];(rs[m]=rs[m]||{})[k]=SW[m][k]}}
           if(n)fs.setDoc(FB.ref,Object.assign(up,{agg:fs.serverTimestamp()}),{merge:true}).catch(()=>{});
           try{localStorage.setItem(mk,'1')}catch(e){}}
+        if(d.firma&&typeof d.firma==='object'){try{if(!localStorage.getItem('turni-firma'))localStorage.setItem('turni-firma',JSON.stringify(d.firma))}catch(e){}}
         first=false;CB=rc;SW=rs;save();refreshSoft()},
         e=>{FB.err='Non riesco a leggere i cambi online: uso la copia sul telefono.';refreshSoft()});
       refreshSoft()})}
@@ -496,7 +516,7 @@ function vSett(){
   if(!me)return weekNav()+needMe();
   const today=sod(new Date()).getTime();let rows='';
   for(let k=0;k<7;k++){const d=add(wk,k);rows+=dayRow(shiftOf(me,d),d.getTime()===today)}
-  return weekNav()+`<div class="rows">${rows}</div><p class="muted" style="margin-top:12px">Tocca un giorno per segnare un cambio turno. ${online()?'I cambi sono salvati nel tuo account: li ritrovi su ogni telefono.':'I cambi restano salvati solo su questo telefono.'}</p>`+cbList()}
+  return weekNav()+`<div class="rows">${rows}</div><p class="muted" style="margin-top:12px">Tocca un giorno per segnare un cambio turno. ${online()?'I cambi sono salvati nel tuo account: li ritrovi su ogni telefono.':'I cambi restano salvati solo su questo telefono.'}</p><button class="mlbtn" style="margin-top:12px" data-act="mail-new"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email per la sala quadri (cambi e congedi)</button>`+cbList()}
 function cbList(){const x=CB[me]||{},t=key(new Date());const ks=Object.keys(x).filter(k=>k>=t).sort();if(!ks.length)return '';
   return `<h2>Cambi segnati · ${ks.length}</h2><div class="res cbl">`+ks.map(k=>{const d=kd(k),s=shiftOf(me,d);
     return `<div class="r"><div><b>${fmtD(d)}</b> · ${short(s)}<br><span>${s.sw?'scambio con '+s.sw+' · ':''}al posto di ${short(s.orig)}</span></div><button data-act="edit" data-d="${k}">Modifica</button></div>`}).join('')+`</div>`}
@@ -656,9 +676,102 @@ function openEd(k){if(!me)return;edK=k;const d=kd(k),s=shiftOf(me,d),o=s.cb?s.or
    <input type="text" id="ed-x" placeholder="Es. FERIE oppure B12-05:10" autocomplete="off" value="${known?'':(s.canon||'')}"${known?' hidden':''}>
    <label for="ed-c" class="muted">Oppure scambia con un collega (vale per entrambi)</label>
    <select id="ed-c"><option value="">Nessuno scambio</option>${BASE.filter(a=>a.m&&a.m!==me).sort((a,b)=>a.n<b.n?-1:1).map(a=>`<option value="${a.m}"${s.sw&&SW[me][k]===a.m?' selected':''}>${a.n} — ${short(origOf(a.m,d))}</option>`).join('')}</select>
-   <div class="act"><button class="ok" data-act="eds">Salva</button>${s.cb?'<button class="rm" data-act="edr">Ripristina originale</button>':''}<button data-act="edc">Annulla</button></div>`;
+   <div class="act"><button class="ok" data-act="eds">Salva</button>${s.cb?'<button class="rm" data-act="edr">Ripristina originale</button>':''}<button data-act="edc">Annulla</button></div>
+   <button class="mlbtn" data-act="mail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Prepara l'email per la sala quadri</button>`;
   $('#edsh').hidden=false;$('#ed-s').focus()}
 function closeEd(){$('#edsh').hidden=true;edK=null}
+/* ---- email di richiesta (cambio consensuale, cambio singolo, congedo) ---- */
+const hx=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const ddmmyy=k=>{const [y,m,d]=k.split('-');return d+'/'+m+'/'+y};
+const turnoTxt=s=>s.kind==='t'?`${s.code} ${s.hm}-${s.end_hm}`:s.kind==='a'?s.code:'';
+const FASCE=['mattina','pomeriggio','sera','notte'];
+let ML=null;
+function firmaGet(){let f=null;try{f=JSON.parse(localStorage.getItem('turni-firma')||'null')}catch(e){}
+  if(!f){const a=BASE.find(x=>x.m===home)||{};f={nome:(a.n||'').toUpperCase(),righe:'SUPERFICIE\nNORD',cell:'',email:'',sito:true,usa:true,to:''}}
+  return f}
+function firmaSet(f){try{localStorage.setItem('turni-firma',JSON.stringify(f))}catch(e){}
+  clearTimeout(firmaSet.t);firmaSet.t=setTimeout(()=>{if(online())FB.m.setDoc(FB.ref,{firma:f},{merge:true}).catch(()=>{})},1500)}
+function mlText(){const f=ML.f,d=ddmmyy(ML.k);let sub='',body='';
+  if(ML.tipo==='cons'){const P=ML.p,riga=(x,t)=>`${x.m||'…'} ${x.m?nameOf(x.m).toUpperCase():'…'}${t?' '+t:''}`;
+    sub=`Richiesta cambio consensuale per il ${d}`;
+    body=`Buongiorno,\nla presente per richiedere un cambio consensuale per il ${d}\n\n`;
+    if(P.length===2)body+=`${riga(P[0],P[0].t)} con ${riga(P[1],P[1].t)}\n\nGrazie mille e buona giornata`;
+    else body+=P.map(x=>riga(x,x.t)).join('\n')+'\n\ncosì da risultare:\n\n'+P.map((x,i)=>riga(x,(P[ML.g[i]]||{}).t)).join('\n')+'\n\n\nGrazie mille e buona giornata.'}
+  else if(ML.tipo==='sing'){sub=`Richiesta cambio singolo per il ${d}`;
+    body=`Buongiorno,\nLa presente per richiedere se possibile un turno di ${ML.fascia} nel settore ${ML.sett||'NORD'} per il giorno ${d}.\nGrazie e buona giornata`}
+  else{const fino=ML.k2&&ML.k2>ML.k?ddmmyy(ML.k2):'';const n=fino?Math.round((kd(ML.k2)-kd(ML.k))/864e5)+1:1;const g=ML.cong||'congedo';
+    sub=fino?`Richiesta ${g} dal ${d} al ${fino}`:`Richiesta ${g} per il ${d}`;
+    body=fino?`Buongiorno,\nLa presente per richiedere se possibile ${n} giorni di ${g} dal ${d} al ${fino}.\nGrazie mille e buona giornata.`
+             :`Buongiorno,\nLa presente per richiedere se possibile un giorno di ${g} per il ${d}.\nGrazie mille e buona giornata.`}
+  if(f.usa){const sig=[`${(f.nome||'').trim()} (matr. ${home})`,...String(f.righe||'').split('\n').map(x=>x.trim()).filter(Boolean)];
+    const tail=[f.cell?`cell. ${f.cell.trim()}`:'',f.sito?'https://www.atac.roma.it/':'',(f.email||'').trim()].filter(Boolean);
+    body+='\n\n\n'+sig.join('\n')+(tail.length?'\n\n'+tail.join('\n'):'')}
+  return {sub,body}}
+function openMail(pre){if(!home)return;const f=firmaGet();
+  ML=Object.assign({mSub:null,mBody:null,tipo:'sing',k:key(new Date()),k2:'',c:0,cc:'',fascia:'mattina',sett:'NORD',cong:'congedo',f},pre||{});
+  ML.p=[{m:home,t:''},{m:ML.c||0,t:''}];mlTurni();
+  renderMail();$('#mlsh').hidden=false}
+/* partecipanti al cambio: turno da tabella e, da 3 in su, chi prende il turno di chi (di base a giro) */
+function mlTurni(){const day=kd(ML.k);ML.p.forEach(x=>{x.t=x.m?turnoTxt(origOf(x.m,day)):''});ML.g=ML.p.map((_,i)=>(i+1)%ML.p.length)}
+function renderMail(){setTimeout(mlFit,0);const t=mlText(),f=ML.f,day=kd(ML.k);
+  const cols=BASE.filter(a=>a.m&&a.m!==home).sort((a,b)=>a.n<b.n?-1:1);
+  const tipi=[['cons','Cambio consensuale'],['sing','Cambio singolo'],['cong','Congedo']];
+  let campi='';
+  if(ML.tipo==='cons'){const P=ML.p,used=P.map(x=>x.m);
+    campi=`<span class="lbl">Chi partecipa al cambio (da 2 a 5) e turno di ognuno</span>`+P.map((x,i)=>`<div class="pt">${i===0?`<b>${hx(nameOf(home))} (tu)</b>`:`<select id="ml-pm-${i}"><option value="">Scegli il collega…</option>${cols.map(a=>`<option value="${a.m}"${a.m===x.m?' selected':''}${a.m!==x.m&&used.includes(a.m)?' disabled':''}>${hx(a.n)} — ${hx(turnoTxt(origOf(a.m,day))||'—')}</option>`).join('')}</select>`}
+      <div class="ptr"><input type="text" id="ml-pt-${i}" value="${hx(x.t)}" placeholder="Turno, es. RGR 05:00-11:30">${i>=2?`<button class="ptx" data-act="ml-rm" data-i="${i}" aria-label="Togli">×</button>`:''}</div></div>`).join('')
+      +(P.length<5?`<button class="mladd" data-act="ml-add">+ Aggiungi un collega (cambio a ${P.length+1})</button>`:'')
+      +(P.length>=3?`<span class="lbl">Dopo il cambio, ognuno fa il turno di…</span>`+P.map((x,i)=>`<div class="pg"><b>${x.m?hx(nameOf(x.m)):'…'}</b><select id="ml-pg-${i}">${P.map((y,j)=>j===i?'':`<option value="${j}"${ML.g[i]===j?' selected':''}>${y.m?hx(nameOf(y.m)):'…'} (${hx(y.t||'—')})</option>`).join('')}</select></div>`).join(''):'')}
+  else if(ML.tipo==='sing')campi=`<span class="lbl">Turno richiesto</span><div class="chips">${FASCE.map(x=>`<button data-act="ml-f" data-v="${x}" aria-pressed="${ML.fascia===x}">${x.charAt(0).toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+    <span class="lbl">Settore</span><input type="text" id="ml-se" value="${hx(ML.sett)}">`;
+  else campi=`<span class="lbl">Tipo di giornata</span><div class="chips">${['congedo','ferie'].map(x=>`<button data-act="ml-g" data-v="${x}" aria-pressed="${ML.cong===x}">${x.charAt(0).toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+    <span class="lbl">Fino al (solo se sono più giorni)</span><input type="date" id="ml-k2" value="${ML.k2}" min="${ML.k}">`;
+  $('#ml').innerHTML=`<div><h3 id="ml-t">Email per la sala quadri</h3><p>Prepara il testo e aprilo in Outlook: controlli e premi Invia.</p></div>
+   <div class="chips">${tipi.map(([v,l])=>`<button data-act="ml-tipo" data-v="${v}" aria-pressed="${ML.tipo===v}">${l}</button>`).join('')}</div>
+   <span class="lbl">Giorno</span><input type="date" id="ml-k" value="${ML.k}">
+   ${campi}
+   <span class="lbl">Destinatario (indirizzo email della sala quadri)</span><input type="email" id="ml-to" value="${hx(f.to)}" placeholder="es. salaquadri…@atac.roma.it" autocapitalize="off" spellcheck="false">
+   <span class="lbl">In copia (facoltativo, es. i colleghi del cambio)</span><input type="email" id="ml-cc" value="${hx(ML.cc)}" placeholder="indirizzi separati da virgola" autocapitalize="off" spellcheck="false">
+   <span class="lbl">Oggetto</span><input type="text" id="ml-sub" value="${hx(ML.mSub!=null?ML.mSub:t.sub)}">
+   <span class="lbl">Testo dell'email (puoi modificarlo e aggiungere quello che vuoi)</span>
+   <textarea id="ml-body" class="mlb" spellcheck="true">${hx(ML.mBody!=null?ML.mBody:t.body)}</textarea>
+   ${ML.mSub!=null||ML.mBody!=null?`<button class="mladd" data-act="ml-reset">↺ Rigenera il testo dai campi</button>`:''}
+   <div class="act"><button class="ol" data-act="ml-ol">Apri in Outlook</button><button data-act="ml-mt">Altra app email</button></div>
+   <div class="act"><button data-act="ml-cp">Copia il testo</button><button data-act="ml-x">Chiudi</button></div>
+   <p class="tlst" id="ml-st" role="status"></p>
+   <details class="rst"${f.nome&&f.nome.includes(' ')?'':' open'}><summary>La tua firma</summary>
+    <p class="muted">Si salva su questo telefono${online()?' e nel tuo account':''}. Ognuno mette la propria.</p>
+    <span class="lbl">Nome e cognome</span><input type="text" id="mf-n" value="${hx(f.nome)}" placeholder="NOME COGNOME">
+    <span class="lbl">Righe sotto il nome (una per riga)</span><textarea id="mf-r" rows="3">${hx(f.righe)}</textarea>
+    <div class="two"><div><span class="lbl">Cellulare</span><input type="tel" id="mf-c" value="${hx(f.cell)}" placeholder="+39 …"></div><div><span class="lbl">Email aziendale</span><input type="email" id="mf-e" value="${hx(f.email)}" placeholder="nome.cognome@atac.roma.it" autocapitalize="off"></div></div>
+    <label class="ck"><input type="checkbox" id="mf-s"${f.sito?' checked':''}> Aggiungi il sito www.atac.roma.it</label>
+    <label class="ck"><input type="checkbox" id="mf-u"${f.usa?' checked':''}> Metti la firma nel testo (togli se Outlook la aggiunge già)</label>
+   </details>`}
+function mlRead(){const v=id=>{const e=$(id);return e?e.value:null};
+  if(v('#ml-k'))ML.k=v('#ml-k');if(ML.tipo==='cons')ML.p.forEach((x,i)=>{const t=v('#ml-pt-'+i);if(t!=null)x.t=t;const g=v('#ml-pg-'+i);if(g!=null)ML.g[i]=+g});
+  if(v('#ml-cc')!=null)ML.cc=v('#ml-cc').trim();
+  if(v('#ml-se')!=null)ML.sett=v('#ml-se').toUpperCase();if(v('#ml-k2')!=null)ML.k2=v('#ml-k2');
+  const f=ML.f;if(v('#ml-to')!=null)f.to=v('#ml-to').trim();if(v('#mf-n')!=null)f.nome=v('#mf-n').toUpperCase();
+  if(v('#mf-r')!=null)f.righe=v('#mf-r');if(v('#mf-c')!=null)f.cell=v('#mf-c');if(v('#mf-e')!=null)f.email=v('#mf-e');
+  if($('#mf-s'))f.sito=$('#mf-s').checked;if($('#mf-u'))f.usa=$('#mf-u').checked;firmaSet(f)}
+function mlFinal(){const t=mlText();return {sub:ML.mSub!=null?ML.mSub:t.sub,body:ML.mBody!=null?ML.mBody:t.body}}
+function mlFit(){const b=$('#ml-body');if(b){b.style.height='auto';b.style.height=(b.scrollHeight+4)+'px'}}
+function mlPrev(){const t=mlText(),s=$('#ml-sub'),b=$('#ml-body');
+  if(s&&ML.mSub==null)s.value=t.sub;if(b&&ML.mBody==null){b.value=t.body;mlFit()}}
+function mlGo(app){mlRead();const t=mlFinal(),to=ML.f.to||'';
+  if(ML.tipo==='cons'){if(ML.p.some(x=>!x.m)){$('#ml-st').textContent='Scegli tutti i colleghi del cambio.';return}
+    if(ML.p.length>2&&new Set(ML.g).size!==ML.g.length){$('#ml-st').textContent='Controlla "Dopo il cambio": due persone non possono fare lo stesso turno.';return}}
+  const cc=ML.cc?'&cc='+encodeURIComponent(ML.cc):'';
+  const q=cc.slice(1)+(cc?'&':'')+'subject='+encodeURIComponent(t.sub)+'&body='+encodeURIComponent(t.body);
+  location.href=app==='ol'?'ms-outlook://compose?to='+encodeURIComponent(to)+'&'+q:'mailto:'+encodeURIComponent(to)+'?'+q;
+  $('#ml-st').textContent=app==='ol'?'Se Outlook non si apre, controlla che sia installato oppure usa "Altra app email".':''}
+/* dalla finestra del cambio: capisce che email serve */
+function mailFromEd(){const c=+$('#ed-c').value||0,v=$('#ed-s').value==='__x'?norm($('#ed-x').value):$('#ed-s').value;
+  if(c)return openMail({tipo:'cons',k:edK,c});
+  if(v==='FERIE')return openMail({tipo:'cong',k:edK,cong:'ferie'});
+  if(/CONGEDO/.test(v))return openMail({tipo:'cong',k:edK});
+  const s=mk(kd(edK),0,v);const fas=s.kind==='t'?(s.sm<12*60?'mattina':s.sm<16*60?'pomeriggio':s.sm<21*60?'sera':'notte'):'mattina';
+  openMail({tipo:'sing',k:edK,fascia:fas})}
 const ASS=['FERIE','MALATTIA','RIPOSO'];
 function setSel(v){const sel=$('#ed-s');const has=[...sel.options].some(o=>o.value===v);sel.value=has?v:'__x';const x=$('#ed-x');x.hidden=has;if(!has)x.value=v}
 function markChips(v){document.querySelectorAll('.chips button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)))}
@@ -726,7 +839,7 @@ function openTools(){if(!me){openSheet();return}const p=prefs(),n=cbCount();
 function doImport(txt){try{const n=bkRead(txt);tlSt(`Importati ${n} cambi.`);render()}catch(e){tlSt('Codice o file non valido.')}}
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');
-  if(!t){if(e.target.id==='sheet'){$('#sheet').hidden=true}if(e.target.id==='edsh')closeEd();if(e.target.id==='tlsh')$('#tlsh').hidden=true;if(e.target.id==='cmsh')$('#cmsh').hidden=true;return}
+  if(!t){if(e.target.id==='sheet'){$('#sheet').hidden=true}if(e.target.id==='edsh')closeEd();if(e.target.id==='mlsh'){mlRead();$('#mlsh').hidden=true}if(e.target.id==='tlsh')$('#tlsh').hidden=true;if(e.target.id==='cmsh')$('#cmsh').hidden=true;return}
   const a=t.dataset.act;
   if(a==='tools'){openTools();return}
   if(a==='fb-eye'){const i=$('#fb-p'),on=i.type==='password';i.type=on?'text':'password';t.setAttribute('aria-pressed',String(on));t.setAttribute('aria-label',on?'Nascondi la password':'Mostra la password');t.querySelector('.sl').style.display=on?'':'none';i.focus();return}
@@ -742,6 +855,19 @@ document.addEventListener('click',e=>{
   if(a==='chip'){setSel(t.dataset.v);markChips(t.dataset.v);$('#ed-c').value='';return}
   if(a==='edit'){openEd(t.dataset.d);return}
   if(a==='edc'){closeEd();return}
+  if(a==='mail'){mailFromEd();return}
+  if(a==='mail-new'){openMail({tipo:'cons',k:key(new Date()<wk?wk:new Date())});return}
+  if(a==='ml-reset'){ML.mSub=null;ML.mBody=null;renderMail();return}
+  if(a==='ml-tipo'){mlRead();ML.tipo=t.dataset.v;renderMail();return}
+  if(a==='ml-add'){mlRead();if(ML.p.length<5){ML.p.push({m:0,t:''});ML.g=ML.p.map((_,i)=>(i+1)%ML.p.length)}renderMail();return}
+  if(a==='ml-rm'){mlRead();ML.p.splice(+t.dataset.i,1);ML.g=ML.p.map((_,i)=>(i+1)%ML.p.length);renderMail();return}
+  if(a==='ml-f'){mlRead();ML.fascia=t.dataset.v;renderMail();return}
+  if(a==='ml-g'){mlRead();ML.cong=t.dataset.v;renderMail();return}
+  if(a==='ml-ol'){mlGo('ol');return}
+  if(a==='ml-mt'){mlGo('mt');return}
+  if(a==='ml-cp'){mlRead();const x=mlFinal(),txt=x.sub+'\n\n'+x.body;const ok=()=>$('#ml-st').textContent='Testo copiato: incollalo nella tua app email.';
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,()=>$('#ml-st').textContent='Non riesco a copiare: tieni premuto sul testo qui sopra.');return}
+  if(a==='ml-x'){mlRead();$('#mlsh').hidden=true;return}
   if(a==='edr'){clearSw(me,edK);setOvr(me,edK,null);closeEd();render();return}
   if(a==='eds'){const v=$('#ed-s').value;let raw=v==='__x'?norm($('#ed-x').value.replace(/[^A-Za-z0-9:.\-À-Úà-ú ]/g,'')):v;
     if(!raw){$('#ed-x').focus();return}
@@ -768,19 +894,28 @@ document.addEventListener('click',e=>{
   if(a==='mt'){const n=new Date();mo=new Date(n.getFullYear(),n.getMonth(),1);selDay=null}
   if(a==='day')selDay=t.dataset.d;
   render()});
-document.addEventListener('input',e=>{if(e.target.id==='ed-x'){$('#ed-c').value='';markChips(norm(e.target.value))}if(e.target.id==='flt'){flt=e.target.value.trim().toLowerCase();document.querySelectorAll('tbody tr[data-n]').forEach(r=>{r.hidden=!!flt&&!r.dataset.n.includes(flt)})}});
-document.addEventListener('change',e=>{if(e.target.id==='q'){q=e.target.value;render()}
+document.addEventListener('input',e=>{if(ML&&e.target.closest&&e.target.closest('#ml')){
+    if(e.target.id==='ml-sub'||e.target.id==='ml-body'){const first=ML.mSub==null&&ML.mBody==null;
+      if(e.target.id==='ml-sub')ML.mSub=e.target.value;else{ML.mBody=e.target.value;mlFit()}
+      if(first){const r=document.createElement('button');r.className='mladd';r.dataset.act='ml-reset';r.textContent='↺ Rigenera il testo dai campi';$('#ml-body').after(r)}return}
+    mlRead();mlPrev();return}if(e.target.id==='ed-x'){$('#ed-c').value='';markChips(norm(e.target.value))}if(e.target.id==='flt'){flt=e.target.value.trim().toLowerCase();document.querySelectorAll('tbody tr[data-n]').forEach(r=>{r.hidden=!!flt&&!r.dataset.n.includes(flt)})}});
+document.addEventListener('change',e=>{
+  if(ML&&e.target.closest&&e.target.closest('#ml')){const id=e.target.id;mlRead();
+    const pm=/^ml-pm-(\d)$/.exec(id);if(pm){const x=ML.p[+pm[1]];x.m=+e.target.value||0;x.t=x.m?turnoTxt(origOf(x.m,kd(ML.k))):'';renderMail();return}
+    if(/^ml-pg-/.test(id)){renderMail();return}
+    if(id==='ml-k'){const g=ML.g.slice();mlTurni();ML.g=g;renderMail();return}
+    mlPrev();return}if(e.target.id==='q'){q=e.target.value;render()}
   if(e.target.id==='ade-m'){adeMo=kd(e.target.value);adeWk=null;render()}
   if(e.target.id==='ade-f'){adeFull=e.target.checked;try{localStorage.setItem('turni-ade-full',adeFull?'1':'0')}catch(x){}render()}
   if(e.target.id==='ed-s'){const x=$('#ed-x');x.hidden=e.target.value!=='__x';if(!x.hidden)x.focus();$('#ed-c').value='';markChips(e.target.value)}
   if(e.target.id==='ed-c'&&e.target.value){const os=origOf(+e.target.value,kd(edK));setSel(os.canon||'');markChips('')}
   if(e.target.id==='bk-f'&&e.target.files[0]){const r=new FileReader();r.onload=()=>doImport(String(r.result));r.readAsText(e.target.files[0]);e.target.value=''}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#sheet').hidden=true;$('#tlsh').hidden=true;$('#cmsh').hidden=true;closeEd()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#sheet').hidden=true;$('#tlsh').hidden=true;$('#cmsh').hidden=true;$('#mlsh').hidden=true;closeEd()}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.row[data-act]')){e.preventDefault();openEd(e.target.dataset.d)}});
 window.addEventListener('hashchange',render);
 if(NARROW.addEventListener)NARROW.addEventListener('change',()=>{if(tab==='ade')render()});
 window.addEventListener('resize',()=>{const hd=$('.top');if(hd)document.documentElement.style.setProperty('--hdr',Math.round(hd.getBoundingClientRect().bottom)+'px')});
-setInterval(()=>{if(tab==='oggi'&&$('#sheet').hidden&&$('#edsh').hidden&&$('#tlsh').hidden&&$('#cmsh').hidden)render()},60000);
+setInterval(()=>{if(tab==='oggi'&&$('#sheet').hidden&&$('#edsh').hidden&&$('#tlsh').hidden&&$('#cmsh').hidden&&$('#mlsh').hidden)render()},60000);
 render();
 if(!me)openSheet();
 if(FIREBASE_CONFIG)fbStart();
