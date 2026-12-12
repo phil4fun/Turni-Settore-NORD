@@ -190,7 +190,10 @@ td.s.cb{box-shadow:inset 0 0 0 2px var(--brand-ink)}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
 .ck input{width:22px;height:22px;accent-color:var(--brand)}
 .ml textarea,.ml input[type=text],.ml input[type=email],.ml input[type=tel],.ml input[type=date]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 12px;font:inherit;font-size:16px;text-transform:none}
-.ml input[type=date]{padding:0 12px}
+.ml input[type=date]{padding:0 12px;-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+.ml input[type=date]::-webkit-date-and-time-value{text-align:left}
+.sheet .p{overflow-x:hidden;touch-action:pan-y}
+.ml>*{min-width:0;max-width:100%}
 .ml textarea.mlb{min-height:260px;font:15px/1.4 var(--body)!important;white-space:pre-wrap}
 .ml textarea{min-height:120px;resize:vertical;line-height:1.35}
 .ml .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -684,7 +687,7 @@ function closeEd(){$('#edsh').hidden=true;edK=null}
 const hx=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const ddmmyy=k=>{const [y,m,d]=k.split('-');return d+'/'+m+'/'+y};
 const turnoTxt=s=>s.kind==='t'?`${s.code} ${s.hm}-${s.end_hm}`:s.kind==='a'?s.code:'';
-const FASCE=['mattina','pomeriggio','sera','notte'];
+const FASCE=['mattina','seminotte','bussolotto','notturna'];
 let ML=null;
 function firmaGet(){let f=null;try{f=JSON.parse(localStorage.getItem('turni-firma')||'null')}catch(e){}
   if(!f){const a=BASE.find(x=>x.m===home)||{};f={nome:(a.n||'').toUpperCase(),righe:'SUPERFICIE\nNORD',cell:'',email:'',sito:true,usa:true,to:''}}
@@ -722,7 +725,7 @@ function renderMail(){setTimeout(mlFit,0);const t=mlText(),f=ML.f,day=kd(ML.k);
       <div class="ptr"><input type="text" id="ml-pt-${i}" value="${hx(x.t)}" placeholder="Turno, es. RGR 05:00-11:30">${i>=2?`<button class="ptx" data-act="ml-rm" data-i="${i}" aria-label="Togli">×</button>`:''}</div></div>`).join('')
       +(P.length<5?`<button class="mladd" data-act="ml-add">+ Aggiungi un collega (cambio a ${P.length+1})</button>`:'')
       +(P.length>=3?`<span class="lbl">Dopo il cambio, ognuno fa il turno di…</span>`+P.map((x,i)=>`<div class="pg"><b>${x.m?hx(nameOf(x.m)):'…'}</b><select id="ml-pg-${i}">${P.map((y,j)=>j===i?'':`<option value="${j}"${ML.g[i]===j?' selected':''}>${y.m?hx(nameOf(y.m)):'…'} (${hx(y.t||'—')})</option>`).join('')}</select></div>`).join(''):'')}
-  else if(ML.tipo==='sing')campi=`<span class="lbl">Turno richiesto</span><div class="chips">${FASCE.map(x=>`<button data-act="ml-f" data-v="${x}" aria-pressed="${ML.fascia===x}">${x.charAt(0).toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+  else if(ML.tipo==='sing')campi=`<span class="lbl">Turno richiesto</span><div class="chips">${FASCE.map(x=>`<button data-act="ml-f" data-v="${x}" aria-pressed="${ML.fascia===x}">${x.toUpperCase()}</button>`).join('')}</div>
     <span class="lbl">Settore</span><input type="text" id="ml-se" value="${hx(ML.sett)}">`;
   else campi=`<span class="lbl">Tipo di giornata</span><div class="chips">${['congedo','ferie'].map(x=>`<button data-act="ml-g" data-v="${x}" aria-pressed="${ML.cong===x}">${x.charAt(0).toUpperCase()+x.slice(1)}</button>`).join('')}</div>
     <span class="lbl">Fino al (solo se sono più giorni)</span><input type="date" id="ml-k2" value="${ML.k2}" min="${ML.k}">`;
@@ -770,7 +773,7 @@ function mailFromEd(){const c=+$('#ed-c').value||0,v=$('#ed-s').value==='__x'?no
   if(c)return openMail({tipo:'cons',k:edK,c});
   if(v==='FERIE')return openMail({tipo:'cong',k:edK,cong:'ferie'});
   if(/CONGEDO/.test(v))return openMail({tipo:'cong',k:edK});
-  const s=mk(kd(edK),0,v);const fas=s.kind==='t'?(s.sm<12*60?'mattina':s.sm<16*60?'pomeriggio':s.sm<21*60?'sera':'notte'):'mattina';
+  const s=mk(kd(edK),0,v);const fas=FASCE.includes(s.fascia)?s.fascia:'mattina';
   openMail({tipo:'sing',k:edK,fascia:fas})}
 const ASS=['FERIE','MALATTIA','RIPOSO'];
 function setSel(v){const sel=$('#ed-s');const has=[...sel.options].some(o=>o.value===v);sel.value=has?v:'__x';const x=$('#ed-x');x.hidden=has;if(!has)x.value=v}
