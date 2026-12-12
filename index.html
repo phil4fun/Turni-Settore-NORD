@@ -211,6 +211,24 @@ td.s.cb{box-shadow:inset 0 0 0 2px var(--brand-ink)}
 .ml .mladd{min-height:44px;border:1px dashed var(--brand);background:none;color:var(--brand);border-radius:12px;font-weight:700}
 .ml .pg{display:grid;grid-template-columns:minmax(0,38%) 1fr;gap:8px;align-items:center}
 .ml .pg b{font:700 15px var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag.st-r{color:#8a5a00;border-color:#d99a00;background:#fff6dc}
+.tag.st-a{color:#1e6b3a;border-color:#2f8a4f;background:#e6f5ea}
+.tag.st-n{color:#c00000;border-color:#c00000;background:#fde8e8}
+.rq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:var(--surface)}
+.rq b{font-size:15px}
+.lib{display:grid;gap:6px}
+.lib .g{font:700 13px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin-top:8px}
+.lib button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;min-height:48px}
+.lib button b{font:700 16px var(--display)}
+.lib button span{color:var(--muted);font-size:13px;white-space:nowrap}
+.xs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ed input[type=time]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0 12px;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:46px;text-align:center}
+.xtot{font-weight:700;color:var(--brand)}
+.ed #xt-h,.ed #xt-n{text-transform:none}
+.lnk{border:0;background:none;color:inherit;text-decoration:underline;font:inherit;padding:0 2px;cursor:pointer}
+.info p{margin:0}
+.info a{color:var(--brand);font-weight:700}
+.xl{display:grid;gap:4px;font-size:14px}
 .mlbtn{width:100%;min-height:48px;border-radius:12px;border:1px dashed var(--brand);background:var(--brand-soft);color:var(--brand-ink);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
 .rst{display:grid;gap:10px}
 .rst summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--brand);cursor:pointer}
@@ -328,13 +346,20 @@ table.adec tbody tr:last-child td{border-bottom:0}
   <h3 id="sh-t">Scegli l'agente</h3><p>Puoi vedere i turni di qualsiasi collega. L'app ricorda la scelta su questo telefono.</p>
   <div class="l" id="list"></div></div></div>
 <div class="sheet" id="cmsh" hidden role="dialog" aria-modal="true" aria-labelledby="cm-t"><div class="p ed" id="cm"></div></div>
+<div class="sheet" id="infsh" hidden role="dialog" aria-modal="true" aria-labelledby="inf-t"><div class="p ed info" id="inf"></div></div>
 <div class="sheet" id="tlsh" hidden role="dialog" aria-modal="true" aria-labelledby="tl-t"><div class="p ed" id="tl"></div></div>
 <div class="sheet" id="edsh" hidden role="dialog" aria-modal="true" aria-labelledby="ed-t"><div class="p ed" id="ed"></div></div>
 <div class="sheet" id="mlsh" hidden role="dialog" aria-modal="true" aria-labelledby="ml-t"><div class="p ed ml" id="ml"></div></div>
 
 <script>
 (function(){
-const D={"base":[[30134,"TOMBESI"],[35063,"CECCHINI"],[null,null],[32583,"NARDI"],[33611,"BOSCHETTI"],[null,null],[null,null],[31563,"IACCHINI"],[35832,"PIAZZA"],[36132,"D'ATTILIA"],[30906,"PELLEGRINI"],[36202,"CARDONE"],[32114,"DAMIANI"],[33736,"LUCCI"],[34371,"D'ANGELO"],[29914,"FORESI"],[35215,"MORICONI"],[35211,"MURATORI"],[36108,"OLIVETO"],[30293,"SGRULLONI"],[31440,"CURTI"],[30677,"DE SANTIS"],[33437,"DI NICOLA"],[32813,"CAPRARO"]],"grid":[[["RIPOSO",null],["SN1 - 11:30","VAR - 4"],["VM","SN1 - 05:20"],["RGR - 23:00","VM"],["VAR - 4","VAR - 4"],["SN1 - 05:20","SN1 - 05:20"],["RIPOSO",null]],[["VP","SN1 - 17:40"],["SN4 - 11:30","SN1 - 17:40"],["SN1 - 17:40","SN3 - 15:30"],["RGR - 11:40","VP"],["SN1 - 17:40","SN3 - 15:30"],["RGR - 11:00","VAR - 4"],["RIPOSO",null]],[["VM","SN1 - 05:20"],["SN4 - 05:20","SN1 - 05:20"],["RGR - 5:20","VM"],["RGR - 11:00","VM"],["SN1 - 05:20","VM"],["RGR - 23:00","LP"],["RIPOSO",null]],[["RGR - 16:30","SN3-15.30"],["VP","VP"],["SN3 - 15:30","VP"],["RGR - 17:00","SN4-17.40"],["SN4 - 11:30","LP"],["RIPOSO",null],["SN1 - 11:30",null]],[["RMS - 04:40","VM"],["RGR - 23:00","VM"],["VAR - 4","RGR - 11:00"],["VM","LP"],["RIPOSO",null],["SN3 - 15:30","SN1 - 17:40"],["RGR - 17:00",null]],[["VP","RGR - 17:00"],["SN1 - 17:40","SN4 - 11:30"],["SN4 - 11:30","LP"],["RIPOSO",null],["VAR - 4","SN1 - 11:30"],["SN4 - 5:20","VM"],["RGR-23.00",null]],[["VAR - 4","SN4 - 11:30"],["RGR - 5:20","LP"],["RIPOSO",null],["SN4 - 17:40","SN1 - 17:40"],["SN4 - 17:40","VP"],["RGR - 17:00","VP"],["VP",null]],[["RGR - 11:00","LP"],["RIPOSO",null],["RGR - 11:40","SN1 - 11:30"],["SN4 - 05:20","VM"],["RMS - 04:40","SN1 - 05:20"],["VAR - 4","VM"],["SN1 - 05:20",null]],[["RIPOSO",null],["SN4 - 17:40","VP"],["RGR - 11:00","RGR - 17:00"],["VP","RGR - 11:00"],["VP","VP"],["SN4 - 11:30","VAR - 4"],["RIPOSO",null]],[["SN4 - 5:20","VM"],["SN1 - 05:20","RGR - 23:00"],["RGR - 23:00","RGR - 23:00"],["VM","SN1 - 5:20"],["SN4 - 5:20","RGR - 23:00"],["VM","LP"],["RIPOSO",null]],[["SN4 - 17:40","VP"],["SN3 - 15:30","RGR - 17:00"],["SN4 - 17:40","VP"],["SN4 - 11:30","RGR - 17:00"],["RGR - 17:00","SN4 - 11:30"],["SN1 - 11:30","RGR - 11:00"],["RIPOSO",null]],[["SN4 - 11:30","RGR - 11:00"],["VM","VM"],["RGR - 04:50","VM"],["VAR - 4","RGR - 23:00"],["RGR - 05:20","LP"],["RIPOSO",null],["SN1 - 17:40",null]],[["SN1 - 17:40","SN1 - 11:30"],["RGR - 16:30","RGR - 11:00"],["RGR - 16:30","VP"],["SN1 - 11:30","LP"],["RIPOSO",null],["VAR - 4","SN1 - 11:30"],["SN4 - 05:20",null]],[["RGR - 23:00","RGR - 23:00"],["VAR - 4","VM"],["SN1 - 05:20","LP"],["RIPOSO",null],["RGR - 16:30","SN1 - 17:40"],["SN1 - 17:40","RGR - 17:00"],["SN4 - 17:40",null]],[["VP","VP"],["RGR - 11:00","LP"],["RIPOSO",null],["SN2 - 12:30","SN1 - 11:30"],["RGR - 04:50","VM"],["VM","RGR - 23:00"],["VAR - 4",null]],[["RGR - 5:20","LP"],["RIPOSO",null],["RGR - 17:00","SN1 - 17:40"],["SN1 - 17:40","VP"],["RGR - 11:00","RGR - 17:00"],["VP","VP"],["SN4 - 11:30",null]],[["RIPOSO",null],["SN2 - 12:30","VAR - 4"],["VM","VM"],["RGR - 04:50","VM"],["VM","RGR - 11:00"],["RGR - 05:20","SN4 - 05:20"],["RIPOSO",null]],[["RGR - 17:00","SN4 - 17:40"],["RGR - 11:40","SN3 - 15:30"],["VP","SN4 - 17:40"],["VP","VP"],["SN3 - 15:30","VP"],["RGR - 11:40","SN4 - 11:30"],["RIPOSO",null]],[["SN1 - 05:20","VM"],["RGR - 04:50","SN4 - 05:20"],["RMS - 04:40","SN4 - 05:20"],["RGR - 05:20","VM"],["VM","SN4 - 05:20"],["RGR - 04:50","LP"],["RIPOSO",null]],[["SN3 - 15:30","VP"],["RGR - 17:00","SN4 - 17:40"],["VP","VP"],["SN3 - 15:30","SN3 - 15:30"],["RGR - 11:40","LP"],["RIPOSO",null],["RGR - 11:00",null]],[["RGR - 04:50","SN4 - 05:20"],["VM","VM"],["SN4 - 05:20","VAR - 4"],["RMS - 04:40","LP"],["RIPOSO",null],["SN4 - 17:40","SN4 - 17:40"],["SN3 - 15:30",null]],[["RGR - 11:40","VP"],["VP","SN1 - 11:30"],["SN2 - 12:30","LP"],["RIPOSO",null],["SN1 - 11:30","VAR - 4"],["VM","VM"],["RGR - 05:00",null]],[["SN1 - 11:30","VAR - 4"],["RMS - 04:40","LP"],["RIPOSO",null],["RGR -16:30","SN4 - 11:30"],["VP","SN4 - 17:40"],["RGR - 16:30","SN3 - 15:30"],["VP",null]],[["SN2 - 12:30","LP"],["RIPOSO",null],["SN1 - 11:30","SN4 - 11:30"],["SN1 - 05:20","SN4 - 05:20"],["RGR - 23:00","VM"],["VAR - 4","VAR - 4"],["VM",null]]],"base0":"2026-10-26","local":[[26,5,"San Filippo Neri"],[4,10,"San Francesco"]],"updated":"28 ott 2026"};
+const D0={"base":[[30134,"TOMBESI"],[35063,"CECCHINI"],[null,null],[32583,"NARDI"],[33611,"BOSCHETTI"],[null,null],[null,null],[31563,"IACCHINI"],[35832,"PIAZZA"],[36132,"D'ATTILIA"],[30906,"PELLEGRINI"],[36202,"CARDONE"],[32114,"DAMIANI"],[33736,"LUCCI"],[34371,"D'ANGELO"],[29914,"FORESI"],[35215,"MORICONI"],[35211,"MURATORI"],[36108,"OLIVETO"],[30293,"SGRULLONI"],[31440,"CURTI"],[30677,"DE SANTIS"],[33437,"DI NICOLA"],[32813,"CAPRARO"]],"grid":[[["RIPOSO",null],["SN1 - 11:30","VAR - 4"],["VM","SN1 - 05:20"],["RGR - 23:00","VM"],["VAR - 4","VAR - 4"],["SN1 - 05:20","SN1 - 05:20"],["RIPOSO",null]],[["VP","SN1 - 17:40"],["SN4 - 11:30","SN1 - 17:40"],["SN1 - 17:40","SN3 - 15:30"],["RGR - 11:40","VP"],["SN1 - 17:40","SN3 - 15:30"],["RGR - 11:00","VAR - 4"],["RIPOSO",null]],[["VM","SN1 - 05:20"],["SN4 - 05:20","SN1 - 05:20"],["RGR - 5:20","VM"],["RGR - 11:00","VM"],["SN1 - 05:20","VM"],["RGR - 23:00","LP"],["RIPOSO",null]],[["RGR - 16:30","SN3-15.30"],["VP","VP"],["SN3 - 15:30","VP"],["RGR - 17:00","SN4-17.40"],["SN4 - 11:30","LP"],["RIPOSO",null],["SN1 - 11:30",null]],[["RMS - 04:40","VM"],["RGR - 23:00","VM"],["VAR - 4","RGR - 11:00"],["VM","LP"],["RIPOSO",null],["SN3 - 15:30","SN1 - 17:40"],["RGR - 17:00",null]],[["VP","RGR - 17:00"],["SN1 - 17:40","SN4 - 11:30"],["SN4 - 11:30","LP"],["RIPOSO",null],["VAR - 4","SN1 - 11:30"],["SN4 - 5:20","VM"],["RGR-23.00",null]],[["VAR - 4","SN4 - 11:30"],["RGR - 5:20","LP"],["RIPOSO",null],["SN4 - 17:40","SN1 - 17:40"],["SN4 - 17:40","VP"],["RGR - 17:00","VP"],["VP",null]],[["RGR - 11:00","LP"],["RIPOSO",null],["RGR - 11:40","SN1 - 11:30"],["SN4 - 05:20","VM"],["RMS - 04:40","SN1 - 05:20"],["VAR - 4","VM"],["SN1 - 05:20",null]],[["RIPOSO",null],["SN4 - 17:40","VP"],["RGR - 11:00","RGR - 17:00"],["VP","RGR - 11:00"],["VP","VP"],["SN4 - 11:30","VAR - 4"],["RIPOSO",null]],[["SN4 - 5:20","VM"],["SN1 - 05:20","RGR - 23:00"],["RGR - 23:00","RGR - 23:00"],["VM","SN1 - 5:20"],["SN4 - 5:20","RGR - 23:00"],["VM","LP"],["RIPOSO",null]],[["SN4 - 17:40","VP"],["SN3 - 15:30","RGR - 17:00"],["SN4 - 17:40","VP"],["SN4 - 11:30","RGR - 17:00"],["RGR - 17:00","SN4 - 11:30"],["SN1 - 11:30","RGR - 11:00"],["RIPOSO",null]],[["SN4 - 11:30","RGR - 11:00"],["VM","VM"],["RGR - 04:50","VM"],["VAR - 4","RGR - 23:00"],["RGR - 05:20","LP"],["RIPOSO",null],["SN1 - 17:40",null]],[["SN1 - 17:40","SN1 - 11:30"],["RGR - 16:30","RGR - 11:00"],["RGR - 16:30","VP"],["SN1 - 11:30","LP"],["RIPOSO",null],["VAR - 4","SN1 - 11:30"],["SN4 - 05:20",null]],[["RGR - 23:00","RGR - 23:00"],["VAR - 4","VM"],["SN1 - 05:20","LP"],["RIPOSO",null],["RGR - 16:30","SN1 - 17:40"],["SN1 - 17:40","RGR - 17:00"],["SN4 - 17:40",null]],[["VP","VP"],["RGR - 11:00","LP"],["RIPOSO",null],["SN2 - 12:30","SN1 - 11:30"],["RGR - 04:50","VM"],["VM","RGR - 23:00"],["VAR - 4",null]],[["RGR - 5:20","LP"],["RIPOSO",null],["RGR - 17:00","SN1 - 17:40"],["SN1 - 17:40","VP"],["RGR - 11:00","RGR - 17:00"],["VP","VP"],["SN4 - 11:30",null]],[["RIPOSO",null],["SN2 - 12:30","VAR - 4"],["VM","VM"],["RGR - 04:50","VM"],["VM","RGR - 11:00"],["RGR - 05:20","SN4 - 05:20"],["RIPOSO",null]],[["RGR - 17:00","SN4 - 17:40"],["RGR - 11:40","SN3 - 15:30"],["VP","SN4 - 17:40"],["VP","VP"],["SN3 - 15:30","VP"],["RGR - 11:40","SN4 - 11:30"],["RIPOSO",null]],[["SN1 - 05:20","VM"],["RGR - 04:50","SN4 - 05:20"],["RMS - 04:40","SN4 - 05:20"],["RGR - 05:20","VM"],["VM","SN4 - 05:20"],["RGR - 04:50","LP"],["RIPOSO",null]],[["SN3 - 15:30","VP"],["RGR - 17:00","SN4 - 17:40"],["VP","VP"],["SN3 - 15:30","SN3 - 15:30"],["RGR - 11:40","LP"],["RIPOSO",null],["RGR - 11:00",null]],[["RGR - 04:50","SN4 - 05:20"],["VM","VM"],["SN4 - 05:20","VAR - 4"],["RMS - 04:40","LP"],["RIPOSO",null],["SN4 - 17:40","SN4 - 17:40"],["SN3 - 15:30",null]],[["RGR - 11:40","VP"],["VP","SN1 - 11:30"],["SN2 - 12:30","LP"],["RIPOSO",null],["SN1 - 11:30","VAR - 4"],["VM","VM"],["RGR - 05:00",null]],[["SN1 - 11:30","VAR - 4"],["RMS - 04:40","LP"],["RIPOSO",null],["RGR -16:30","SN4 - 11:30"],["VP","SN4 - 17:40"],["RGR - 16:30","SN3 - 15:30"],["VP",null]],[["SN2 - 12:30","LP"],["RIPOSO",null],["SN1 - 11:30","SN4 - 11:30"],["SN1 - 05:20","SN4 - 05:20"],["RGR - 23:00","VM"],["VAR - 4","VAR - 4"],["VM",null]]],"base0":"2026-10-26","local":[[26,5,"San Filippo Neri"],[4,10,"San Francesco"]],"updated":"28 ott 2026"};
+/* turnazione: quella scritta qui sotto, oppure quella più recente pubblicata dall'autore dall'app (salvata sul telefono) */
+D0.ver=D0.ver||'2026-10-28';let D=D0;
+try{const o=JSON.parse(localStorage.getItem('turni-data')||'null');if(o&&o.d&&o.ver>D0.ver&&Array.isArray(o.d.grid)&&o.d.grid.length===24&&Array.isArray(o.d.base)&&o.d.base.length===24)D=Object.assign({},o.d,{ver:o.ver})}catch(e){}
+const OWNER_UID='g7uD9eJvlKctw6L8WyCp8C04L7p2';
+const TURN_UPD=false; /* aggiornamento turnazione da Excel: si attiva dopo aver aggiunto le regole config in Firestore */
+const SALA='salaquadri.ispettivo@atac.roma.it';
 const DAY=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'], DAYL=['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'];
 const MON=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 const MONL=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
@@ -405,6 +430,18 @@ try{SW=JSON.parse(localStorage.getItem('turni-scambi')||'{}')||{}}catch(e){SW={}
 function save(){try{localStorage.setItem('turni-cambi',JSON.stringify(CB));localStorage.setItem('turni-scambi',JSON.stringify(SW))}catch(e){}}
 function clearSw(m,k){const o=SW[m]&&SW[m][k];if(!o)return;delete SW[m][k];if(!Object.keys(SW[m]).length)delete SW[m];
   if(SW[o]){delete SW[o][k];if(!Object.keys(SW[o]).length)delete SW[o]}setOvr(o,k,null)}
+/* richieste alla sala quadri e straordinari: solo dell'agente scelto all'inizio, per giorno */
+let RQ={},XT={};try{RQ=JSON.parse(localStorage.getItem('turni-req')||'{}')||{}}catch(e){RQ={}}
+try{XT=JSON.parse(localStorage.getItem('turni-xtra')||'{}')||{}}catch(e){XT={}}
+function saveRX(){try{localStorage.setItem('turni-req',JSON.stringify(RQ));localStorage.setItem('turni-xtra',JSON.stringify(XT))}catch(e){}}
+function putFB(field,k,val){if(!online())return;FB.m.setDoc(FB.ref,{[field]:{[k]:val==null?FB.m.deleteField():val}},{merge:true}).catch(()=>{})}
+function setReq(k,v){if(v==null)delete RQ[k];else RQ[k]=v;saveRX();putFB('r',k,v)}
+function setXt(k,v){if(v==null)delete XT[k];else XT[k]=v;saveRX();putFB('x',k,v)}
+const RQL={r:'Richiesto',a:'Approvato',n:'Rifiutato'};
+const fmtMin=m=>{m=Math.round(m);return Math.floor(m/60)+' h'+(m%60?' '+pad(m%60):'')};
+function cleanDays(o,f){const r={};for(const k in (o||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&o[k]&&typeof o[k]==='object'){const v=f(o[k]);if(v)r[k]=v}return r}
+const okR=v=>RQL[v.s]?{s:v.s,t:String(v.t||'').slice(0,8),ts:+v.ts||0}:null;
+const okX=v=>+v.m>0?{m:Math.min(1440,Math.round(+v.m)),i:String(v.i||'').slice(0,5),f:String(v.f||'').slice(0,5),n:String(v.n||'').slice(0,80)}:null;
 function ovr(m,d){const x=CB[m];return x&&Object.prototype.hasOwnProperty.call(x,key(d))?x[key(d)]:null}
 function setOvr(m,k,v){if(v==null){if(CB[m]){delete CB[m][k];if(!Object.keys(CB[m]).length)delete CB[m]}}else{(CB[m]=CB[m]||{})[k]=v}
   save();touch(m,k)}
@@ -436,6 +473,10 @@ async function fbStart(){
     const app=ap.initializeApp(FIREBASE_CONFIG);
     FB.a=au;FB.m=fs;FB.auth=au.getAuth(app);
     try{FB.db=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){FB.db=fs.getFirestore(app)}
+    if(TURN_UPD)fs.onSnapshot(fs.doc(FB.db,'config','turnazione'),snap=>{if(!snap.exists())return;const x=snap.data()||{};
+      if(!x.ver||!x.d||!(x.ver>(D.ver||D0.ver)))return;let nd;try{nd=JSON.parse(x.d)}catch(e){return}
+      try{if(sessionStorage.getItem('turni-rl')===x.ver)return;sessionStorage.setItem('turni-rl',x.ver);localStorage.setItem('turni-data',JSON.stringify({ver:x.ver,d:nd}))}catch(e){return}
+      location.reload()},()=>{});
     au.onAuthStateChanged(FB.auth,user=>{
       if(FB.unsub){FB.unsub();FB.unsub=null}
       FB.user=user;FB.err='';
@@ -451,6 +492,10 @@ async function fbStart(){
             if(SW[m]&&SW[m][k]){(up.s[m]=up.s[m]||{})[k]=SW[m][k];(rs[m]=rs[m]||{})[k]=SW[m][k]}}
           if(n)fs.setDoc(FB.ref,Object.assign(up,{agg:fs.serverTimestamp()}),{merge:true}).catch(()=>{});
           try{localStorage.setItem(mk,'1')}catch(e){}}
+        {const rr=cleanDays(d.r,okR),rx=cleanDays(d.x,okX),m2='turni-fb-mig2-'+user.uid;let mg=false;try{mg=first&&localStorage.getItem(m2)!=='1'}catch(e){}
+          if(mg){const up={r:{},x:{}};let n=0;for(const k in RQ)if(!rr[k]){up.r[k]=RQ[k];rr[k]=RQ[k];n++}for(const k in XT)if(!rx[k]){up.x[k]=XT[k];rx[k]=XT[k];n++}
+            if(n)fs.setDoc(FB.ref,up,{merge:true}).catch(()=>{});try{localStorage.setItem(m2,'1')}catch(e){}}
+          RQ=rr;XT=rx;saveRX()}
         if(d.firma&&typeof d.firma==='object'){try{if(!localStorage.getItem('turni-firma'))localStorage.setItem('turni-firma',JSON.stringify(d.firma))}catch(e){}}
         first=false;CB=rc;SW=rs;save();refreshSoft()},
         e=>{FB.err='Non riesco a leggere i cambi online: uso la copia sul telefono.';refreshSoft()});
@@ -493,9 +538,10 @@ const route=()=>{const h=(location.hash||'').slice(1);tab=TABS.some(t=>t[0]===h)
 
 /* ---- componenti ---- */
 function needMe(){return `<div class="empty"><b>Scegli un agente</b>Per vedere i turni serve sapere di chi.<br><button class="cta" data-act="pick">Scegli</button></div>`}
-function dayRow(s,today){const h=holName(s.d);const sub=[subOf(s),h,s.sw?'scambio con '+s.sw:'',s.cb?'al posto di '+short(s.orig):''].filter(Boolean).join(' · ');
+function dayRow(s,today){const h=holName(s.d),k=key(s.d),mine=me&&me===home,rq=mine&&RQ[k],xt=mine&&XT[k];
+  const sub=[subOf(s),h,s.sw?'scambio con '+s.sw:'',s.cb?'al posto di '+short(s.orig):'',xt?'straordinario +'+fmtMin(xt.m):''].filter(Boolean).join(' · ');
   return `<div class="row f-${s.fascia}${today?' is-today':''}" data-act="edit" data-d="${key(s.d)}" role="button" tabindex="0" aria-label="${fmtDL(s.d)}: ${titleOf(s)}. Tocca per segnare un cambio"><div class="dd"><span>${DAY[wkIdx(s.d)]}</span><b>${s.d.getDate()}</b></div>
-  <div><div class="t">${titleOf(s)}</div><div class="s">${sub}</div></div>${s.cb?'<span class="tag cb">Cambio</span>':h?'<span class="tag">Festa</span>':'<span></span>'}</div>`}
+  <div><div class="t">${titleOf(s)}</div><div class="s">${sub}</div></div>${rq?`<span class="tag st-${rq.s}">${RQL[rq.s]}</span>`:s.cb?'<span class="tag cb">Cambio</span>':h?'<span class="tag">Festa</span>':'<span></span>'}</div>`}
 function weekNav(){const e=add(wk,6);const cur=wk.getTime()===mon(new Date()).getTime();
   const lbl=`${wk.getDate()} ${wk.getMonth()===e.getMonth()?'':MON[wk.getMonth()]+' '}– ${e.getDate()} ${MON[e.getMonth()]}`;
   return `<div class="nav"><button class="btn" data-act="wp" aria-label="Settimana precedente">‹</button>
@@ -521,16 +567,21 @@ function vSett(){
   if(!me)return weekNav()+needMe();
   const today=sod(new Date()).getTime();let rows='';
   for(let k=0;k<7;k++){const d=add(wk,k);rows+=dayRow(shiftOf(me,d),d.getTime()===today)}
-  return weekNav()+`<div class="rows">${rows}</div><p class="muted" style="margin-top:12px">Tocca un giorno per segnare un cambio turno. ${online()?'I cambi sono salvati nel tuo account: li ritrovi su ogni telefono.':'I cambi restano salvati solo su questo telefono.'}</p><button class="mlbtn" style="margin-top:12px" data-act="mail-new"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email per la sala quadri (cambi e congedi)</button>`+cbList()}
+  return weekNav()+`<div class="rows">${rows}</div><p class="muted" style="margin-top:12px">Tocca un giorno per segnare un cambio turno. ${online()?'I cambi sono salvati nel tuo account: li ritrovi su ogni telefono.':'I cambi restano salvati solo su questo telefono.'}</p><button class="mlbtn" style="margin-top:12px" data-act="mail-new"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email per la sala quadri (cambi e congedi)</button>`+cbList()+libList()}
+function liberi(d){const out=[];for(let L=1;L<=24;L++){if(personAt(L,d).m)continue;const s=mk(d,L,rawFor(L,d));if(s.kind==='t')out.push({L,s})}return out.sort((a,b)=>a.s.sm-b.s.sm)}
+function libList(){let g='',n=0;for(let k=0;k<7;k++){const d=add(wk,k),l=liberi(d);if(!l.length)continue;n+=l.length;
+    g+=`<div class="g">${fmtD(d)}${holName(d)?' · festivo':''}</div>`+l.map(({L,s})=>`<button data-act="lib" data-d="${key(d)}" data-t="${turnoTxt(s)}" data-f="${s.fascia}"><b>${s.code} · ${s.hm}–${s.end_hm}</b><span>${FNAME[s.fascia]} · riga ${L}</span></button>`).join('')}
+  return `<h2>Turni liberi della settimana · ${n}</h2><p class="muted" style="margin:0 0 4px">Turni delle righe vacanti in tabella. Tocca un turno per chiederlo alla sala quadri.</p><div class="lib">${g||'<p class="muted">Nessun turno libero questa settimana.</p>'}</div>`}
 function cbList(){const x=CB[me]||{},t=key(new Date());const ks=Object.keys(x).filter(k=>k>=t).sort();if(!ks.length)return '';
   return `<h2>Cambi segnati · ${ks.length}</h2><div class="res cbl">`+ks.map(k=>{const d=kd(k),s=shiftOf(me,d);
     return `<div class="r"><div><b>${fmtD(d)}</b> · ${short(s)}<br><span>${s.sw?'scambio con '+s.sw+' · ':''}al posto di ${short(s.orig)}</span></div><button data-act="edit" data-d="${k}">Modifica</button></div>`}).join('')+`</div>`}
 function vMese(){
-  const f=mo,gs=mon(f),today=sod(new Date()).getTime(),cnt={},ass={};let cells='',ore=0,fest=0,dom=0;
+  const f=mo,gs=mon(f),today=sod(new Date()).getTime(),cnt={},ass={};let cells='',ore=0,fest=0,dom=0,xm=0;const xl=[];
   for(let i=0;i<42;i++){const d=add(gs,i),inn=d.getMonth()===f.getMonth(),s=me?shiftOf(me,d):mk(d,0,''),h=holName(d);
     if(inn&&me){cnt[s.fascia]=(cnt[s.fascia]||0)+1;
       if(s.kind==='t'){ore+=DUR;if(h)fest++;if(wkIdx(d)===6)dom++}
-      if(s.fascia==='assenza')ass[s.code]=(ass[s.code]||0)+1}
+      if(s.fascia==='assenza')ass[s.code]=(ass[s.code]||0)+1;
+      const xt=me===home&&XT[key(d)];if(xt){xm+=xt.m;xl.push([d,xt,s])}}
     const c=s.kind==='t'?`<span class="c">${s.code}</span><span class="h">${s.hm}</span>`:`<span class="c">${s.kind==='a'?(s.code==='RIPOSO'?'Riposo':s.code):''}</span>`;
     cells+=`<button class="cell f-${me?s.fascia:'altro'}${inn?'':' out'}${h?' hol':''}${d.getTime()===today?' is-today':''}${selDay===key(d)?' sel':''}${me&&s.cb?' cb':''}" data-act="day" data-d="${key(d)}" aria-label="${fmtDL(d)}"><span class="n">${d.getDate()}</span>${me?c:''}</button>`}
   let det='';
@@ -539,12 +590,15 @@ function vMese(){
     else det=`<div class="detail card muted">Tocca un giorno per vedere il dettaglio.</div>`}
   const ord=[['riposo','Riposi'],['mattina','Mattine'],['seminotte','Seminotte'],['verdone','Verdone'],['bussolotto','Bussolotto'],['notturna','Notturne'],['FERIE','Ferie'],['MALATTIA','Malattia'],['altro','Altre giornate']];
   const cap=x=>x.charAt(0)+x.slice(1).toLowerCase();
+  const xTxt=xl.map(([d,x,s])=>`${fmtD(d)}: +${fmtMin(x.m)}${s.kind==='t'?` (turno ${s.code} ${s.hm}-${s.end_hm}${x.i?', inizio '+x.i:''}${x.f?', fine '+x.f:''})`:''}${x.n?' · '+x.n:''}`);
+  ML_XTXT=xl.length?`Straordinari di ${MONL[f.getMonth()].toLowerCase()} ${f.getFullYear()} · totale ${fmtMin(xm)}\n`+xTxt.join('\n'):'';
+  const xBox=xl.length?`<h2>Straordinari del mese · ${fmtMin(xm)}</h2><div class="card xl">${xTxt.map(t=>`<div>${hx(t)}</div>`).join('')}<div class="act" style="display:flex;margin-top:6px"><button class="cta" style="margin:0;min-height:42px" data-act="xcopy">Copia l'elenco</button></div></div>`:'';
   const altre=Object.keys(ass).filter(k=>k!=='FERIE'&&k!=='MALATTIA').reduce((t,k)=>t+ass[k],0);
   const sum=me?`<h2>Riepilogo del mese</h2><div class="sum">${ord.map(([k,l])=>{const n=k===k.toUpperCase()?(ass[k]||0):(cnt[k]||0);return `<div class="f-${k===k.toUpperCase()?'assenza':k}"><span>${l}</span><b>${n}</b></div>`}).join('')}${altre?`<div class="f-assenza"><span>Altre assenze</span><b>${altre}</b></div>`:''}</div>
    <h2>Ore e giornate</h2><div class="sum"><div class="f-altro"><span>Ore di turno</span><b>${Math.floor(ore/60)} h${ore%60?' '+ore%60:''}</b></div>
-   <div class="f-altro"><span>Turni</span><b>${ore/DUR}</b></div><div class="f-altro"><span>Festivi lavorati</span><b>${fest}</b></div><div class="f-altro"><span>Domeniche lavorate</span><b>${dom}</b></div>
+   <div class="f-altro"><span>Turni</span><b>${ore/DUR}</b></div><div class="f-altro"><span>Festivi lavorati</span><b>${fest}</b></div><div class="f-altro"><span>Domeniche lavorate</span><b>${dom}</b></div>${me===home?`<div class="f-altro"><span>Straordinario</span><b>${xm?fmtMin(xm):'0'}</b></div>`:''}
 </div>
-   <p class="muted">Ore calcolate a 6 h 30 per ogni turno con orario. VP, VM, VAR-4 e LP non entrano nel conteggio delle ore.</p>`:'';
+   <p class="muted">Ore calcolate a 6 h 30 per ogni turno con orario. VP, VM, VAR-4 e LP non entrano nel conteggio delle ore.</p>`+xBox:'';
   const curM=f.getFullYear()===new Date().getFullYear()&&f.getMonth()===new Date().getMonth();
   return `<div class="nav"><button class="btn" data-act="mp" aria-label="Mese precedente">‹</button><div class="lbl">${MONL[f.getMonth()]} ${f.getFullYear()}</div>
    <button class="btn" data-act="mn" aria-label="Mese successivo">›</button>${curM?'':'<button class="btn today" data-act="mt">Oggi</button>'}</div>
@@ -662,8 +716,14 @@ function render(){
   $('#me').innerHTML=m?`<span>${m.n}<small class="mm"> · ${m.m}</small></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>`:`<span>Scegli l'agente</span>`;
   const hd=$('.top');if(hd)document.documentElement.style.setProperty('--hdr',Math.round(hd.getBoundingClientRect().bottom)+'px');
   const guest=home&&me&&me!==home?`<div class="cms" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><span>Stai vedendo i turni di <b>${nameOf(me)}</b></span><button class="btn" style="min-height:40px" data-act="home">Torna a ${nameOf(home)}</button></div>`:'';
-  $('#view').innerHTML=guest+({oggi:vOggi,settimana:vSett,mese:vMese,cerca:vCerca,tabella:vTab,ade:vAde})[tab]()+`<p class="muted foot">Dati aggiornati il ${D.updated}<br><b>© 2026 Filippo D'Angelo</b>${FB.st!=='off'?`<br><span id="sync">${fbLine()}</span>`:''}</p>`;
+  $('#view').innerHTML=guest+({oggi:vOggi,settimana:vSett,mese:vMese,cerca:vCerca,tabella:vTab,ade:vAde})[tab]()+`<p class="muted foot">Dati aggiornati il ${D.updated}<br><b>© 2026 Filippo D'Angelo</b> · <button class="lnk" data-act="info">Info</button>${FB.st!=='off'?`<br><span id="sync">${fbLine()}</span>`:''}</p>`;
 }
+function openInfo(){$('#inf').innerHTML=`<div><h3 id="inf-t">Turni Settore Nord</h3><p>Controllo di Esercizio · Superficie</p></div>
+   <p>Ideata e realizzata da <b>Filippo D'Angelo</b>.<br><b>© 2026 Filippo D'Angelo</b> · tutti i diritti riservati.</p>
+   <div class="rq"><b>Turnazione</b><span class="muted">Aggiornata al ${D.updated}. Ogni settimana gli agenti scalano di una riga, come nel foglio Excel.</span></div>
+   <div class="rq"><b>Guide</b><a href="guida-registrazione.pdf" target="_blank" rel="noopener">Account e salvataggio dei cambi (PDF)</a><a href="guida-email.pdf" target="_blank" rel="noopener">Email per la sala quadri (PDF)</a></div>
+   <p class="muted">L'app è un promemoria personale: i cambi turno vanno sempre richiesti alla sala quadri.</p>
+   <div class="act"><button class="ok" data-act="infc">Chiudi</button></div>`;$('#infsh').hidden=false}
 function openSheet(){
   const l=BASE.filter(a=>a.m).slice().sort((a,b)=>a.n<b.n?-1:1);
   $('#list').innerHTML=l.map(a=>`<button data-act="set" data-m="${a.m}" aria-pressed="${a.m===me}">${a.n}<span>${a.m}</span></button>`).join('');
@@ -682,18 +742,38 @@ function openEd(k){if(!me)return;edK=k;const d=kd(k),s=shiftOf(me,d),o=s.cb?s.or
    <label for="ed-c" class="muted">Oppure scambia con un collega (vale per entrambi)</label>
    <select id="ed-c"><option value="">Nessuno scambio</option>${BASE.filter(a=>a.m&&a.m!==me).sort((a,b)=>a.n<b.n?-1:1).map(a=>`<option value="${a.m}"${s.sw&&SW[me][k]===a.m?' selected':''}>${a.n} — ${short(origOf(a.m,d))}</option>`).join('')}</select>
    <div class="act"><button class="ok" data-act="eds">Salva</button>${s.cb?'<button class="rm" data-act="edr">Ripristina originale</button>':''}<button data-act="edc">Annulla</button></div>
+   ${me===home?edExtra(k,d):''}
    <button class="mlbtn" data-act="mail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Prepara l'email per la sala quadri</button>`;
   $('#edsh').hidden=false;$('#ed-s').focus()}
 function closeEd(){$('#edsh').hidden=true;edK=null}
+function edExtra(k,d){const rq=RQ[k],x=XT[k]||{},s=shiftOf(home,d),tt=s.kind==='t';
+  const rqBox=rq?`<div class="rq"><b>Richiesta alla sala quadri: <span class="tag st-${rq.s}">${RQL[rq.s]}</span></b>
+    <span class="muted">${rq.ts?'Email preparata il '+fmtD(new Date(rq.ts)):''}. Quando arriva la risposta segnala qui.</span>
+    <div class="chips"><button data-act="rq" data-v="a" aria-pressed="${rq.s==='a'}">Approvata</button><button data-act="rq" data-v="n" aria-pressed="${rq.s==='n'}">Rifiutata</button><button data-act="rq" data-v="r" aria-pressed="${rq.s==='r'}">In attesa</button><button data-act="rq" data-v="x">Togli</button></div></div>`:'';
+  return rqBox+`<details class="rst"${x.m?' open':''}><summary>Straordinario${x.m?' · +'+fmtMin(x.m):''}</summary>
+    ${tt?`<p class="muted">Turno ${s.code} ${s.hm}–${s.end_hm}. Scrivi l'orario reale: lo straordinario si calcola da solo.</p>
+    <div class="xs"><label><span class="muted">Inizio effettivo</span><input type="time" id="xt-i" value="${hx(x.i||'')}"></label><label><span class="muted">Fine effettiva</span><input type="time" id="xt-f" value="${hx(x.f||'')}"></label></div>
+    <span class="muted">Oppure scrivi direttamente le ore in più</span>`:`<p class="muted">Giorno senza turno con orario: scrivi le ore fatte.</p>`}
+    <input type="text" id="xt-h" inputmode="numeric" placeholder="es. 1:30" value="${x.m&&!x.i&&!x.f?hx(Math.floor(x.m/60)+':'+pad(x.m%60)):''}">
+    <input type="text" id="xt-n" placeholder="Nota (facoltativa), es. evento linea 90" value="${hx(x.n||'')}">
+    <p class="xtot" id="xt-t">${x.m?'Straordinario: +'+fmtMin(x.m):''}</p>
+    <p class="muted">Si salva con "Salva".</p></details>`}
+function xCalc(){const d=kd(edK),s=shiftOf(home,d),gi=($('#xt-i')||{}).value||'',gf=($('#xt-f')||{}).value||'',hh=(($('#xt-h')||{}).value||'').trim();
+  let m=0;
+  if(hh){const q=/^(\d{1,2})(?:[:.,](\d{1,2}))?$/.exec(hh);if(q)m=(+q[1])*60+(q[2]?(q[2].length===1?+q[2]*10:+q[2]):0)}
+  else if(s.kind==='t'&&(gi||gf)){const at=t=>{const [h,mm]=t.split(':').map(Number);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,mm)};
+    if(gf){let e=at(gf);if(e<=s.start)e=new Date(e.getTime()+864e5);m+=Math.max(0,(e-s.end)/6e4)}
+    if(gi){let b=at(gi);if(b-s.start>12*36e5)b=new Date(b.getTime()-864e5);m+=Math.max(0,(s.start-b)/6e4)}}
+  return {m:Math.round(m),i:hh?'':gi,f:hh?'':gf,n:(($('#xt-n')||{}).value||'').trim()}}
 /* ---- email di richiesta (cambio consensuale, cambio singolo, congedo) ---- */
 const hx=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const ddmmyy=k=>{const [y,m,d]=k.split('-');return d+'/'+m+'/'+y};
 const turnoTxt=s=>s.kind==='t'?`${s.code} ${s.hm}-${s.end_hm}`:s.kind==='a'?s.code:'';
 const FASCE=['mattina','seminotte','bussolotto','notturna'];
-let ML=null;
+let ML=null,ML_XTXT='';
 function firmaGet(){let f=null;try{f=JSON.parse(localStorage.getItem('turni-firma')||'null')}catch(e){}
-  if(!f){const a=BASE.find(x=>x.m===home)||{};f={nome:(a.n||'').toUpperCase(),righe:'SUPERFICIE\nNORD',cell:'',email:'',sito:true,usa:true,to:''}}
-  return f}
+  if(!f){const a=BASE.find(x=>x.m===home)||{};f={nome:(a.n||'').toUpperCase(),righe:'SUPERFICIE\nNORD',cell:'',email:'',sito:true,usa:true,to:SALA}}
+  if(!f.to)f.to=SALA;return f}
 function firmaSet(f){try{localStorage.setItem('turni-firma',JSON.stringify(f))}catch(e){}
   clearTimeout(firmaSet.t);firmaSet.t=setTimeout(()=>{if(online())FB.m.setDoc(FB.ref,{firma:f},{merge:true}).catch(()=>{})},1500)}
 function mlText(){const f=ML.f,d=ddmmyy(ML.k);let sub='',body='';
@@ -703,7 +783,7 @@ function mlText(){const f=ML.f,d=ddmmyy(ML.k);let sub='',body='';
     if(P.length===2)body+=`${riga(P[0],P[0].t)} con ${riga(P[1],P[1].t)}\n\nGrazie mille e buona giornata`;
     else body+=P.map(x=>riga(x,x.t)).join('\n')+'\n\ncosì da risultare:\n\n'+P.map((x,i)=>riga(x,(P[ML.g[i]]||{}).t)).join('\n')+'\n\n\nGrazie mille e buona giornata.'}
   else if(ML.tipo==='sing'){sub=`Richiesta cambio singolo per il ${d}`;
-    body=`Buongiorno,\nLa presente per richiedere se possibile un turno di ${ML.fascia} nel settore ${ML.sett||'NORD'} per il giorno ${d}.\nGrazie e buona giornata`}
+    body=`Buongiorno,\nLa presente per richiedere se possibile un turno di ${ML.fascia}${ML.turno?` (${ML.turno})`:''} nel settore ${ML.sett||'NORD'} per il giorno ${d}.\nGrazie e buona giornata`}
   else{const fino=ML.k2&&ML.k2>ML.k?ddmmyy(ML.k2):'';const n=fino?Math.round((kd(ML.k2)-kd(ML.k))/864e5)+1:1;const g=ML.cong||'congedo';
     sub=fino?`Richiesta ${g} dal ${d} al ${fino}`:`Richiesta ${g} per il ${d}`;
     body=fino?`Buongiorno,\nLa presente per richiedere se possibile ${n} giorni di ${g} dal ${d} al ${fino}.\nGrazie mille e buona giornata.`
@@ -713,7 +793,7 @@ function mlText(){const f=ML.f,d=ddmmyy(ML.k);let sub='',body='';
     body+='\n\n\n'+sig.join('\n')+(tail.length?'\n\n'+tail.join('\n'):'')}
   return {sub,body}}
 function openMail(pre){if(!home)return;const f=firmaGet();
-  ML=Object.assign({mSub:null,mBody:null,tipo:'sing',k:key(new Date()),k2:'',c:0,cc:'',fascia:'mattina',sett:'NORD',cong:'congedo',f},pre||{});
+  ML=Object.assign({mSub:null,mBody:null,turno:'',tipo:'sing',k:key(new Date()),k2:'',c:0,cc:'',fascia:'mattina',sett:'NORD',cong:'congedo',f},pre||{});
   ML.p=[{m:home,t:''},{m:ML.c||0,t:''}];mlTurni();
   renderMail();$('#mlsh').hidden=false}
 /* partecipanti al cambio: turno da tabella e, da 3 in su, chi prende il turno di chi (di base a giro) */
@@ -728,7 +808,8 @@ function renderMail(){setTimeout(mlFit,0);const t=mlText(),f=ML.f,day=kd(ML.k);
       +(P.length<5?`<button class="mladd" data-act="ml-add">+ Aggiungi un collega (cambio a ${P.length+1})</button>`:'')
       +(P.length>=3?`<span class="lbl">Dopo il cambio, ognuno fa il turno di…</span>`+P.map((x,i)=>`<div class="pg"><b>${x.m?hx(nameOf(x.m)):'…'}</b><select id="ml-pg-${i}">${P.map((y,j)=>j===i?'':`<option value="${j}"${ML.g[i]===j?' selected':''}>${y.m?hx(nameOf(y.m)):'…'} (${hx(y.t||'—')})</option>`).join('')}</select></div>`).join(''):'')}
   else if(ML.tipo==='sing')campi=`<span class="lbl">Turno richiesto</span><div class="chips">${FASCE.map(x=>`<button data-act="ml-f" data-v="${x}" aria-pressed="${ML.fascia===x}">${x.toUpperCase()}</button>`).join('')}</div>
-    <span class="lbl">Settore</span><input type="text" id="ml-se" value="${hx(ML.sett)}">`;
+    <span class="lbl">Settore</span><input type="text" id="ml-se" value="${hx(ML.sett)}">
+    ${(()=>{const l=liberi(day);return l.length?`<span class="lbl">Turni liberi quel giorno (righe vacanti): toccane uno per chiederlo</span><div class="chips">${l.map(({s})=>{const v=turnoTxt(s);return `<button data-act="ml-lib" data-v="${v}" data-f="${s.fascia}" aria-pressed="${ML.turno===v}">${s.code} ${s.hm}</button>`}).join('')}</div>`:''})()}`;
   else campi=`<span class="lbl">Tipo di giornata</span><div class="chips">${['congedo','ferie'].map(x=>`<button data-act="ml-g" data-v="${x}" aria-pressed="${ML.cong===x}">${x.charAt(0).toUpperCase()+x.slice(1)}</button>`).join('')}</div>
     <span class="lbl">Fino al (solo se sono più giorni)</span><input type="date" id="ml-k2" value="${ML.k2}" min="${ML.k}">`;
   $('#ml').innerHTML=`<div><h3 id="ml-t">Email per la sala quadri</h3><p>Prepara il testo e aprilo in Outlook: controlli e premi Invia.</p></div>
@@ -767,9 +848,13 @@ function mlGo(app){mlRead();const t=mlFinal(),to=ML.f.to||'';
   if(ML.tipo==='cons'){if(ML.p.some(x=>!x.m)){$('#ml-st').textContent='Scegli tutti i colleghi del cambio.';return}
     if(ML.p.length>2&&new Set(ML.g).size!==ML.g.length){$('#ml-st').textContent='Controlla "Dopo il cambio": due persone non possono fare lo stesso turno.';return}}
   const cc=ML.cc?'&cc='+encodeURIComponent(ML.cc):'';
+  mlMark();
   const q=cc.slice(1)+(cc?'&':'')+'subject='+encodeURIComponent(t.sub)+'&body='+encodeURIComponent(t.body);
   location.href=app==='ol'?'ms-outlook://compose?to='+encodeURIComponent(to)+'&'+q:'mailto:'+encodeURIComponent(to)+'?'+q;
   $('#ml-st').textContent=app==='ol'?'Se Outlook non si apre, controlla che sia installato oppure usa "Altra app email".':''}
+/* segna sul calendario che la richiesta è partita (per il congedo su più giorni, tutti i giorni) */
+function mlMark(){const days=[ML.k];if(ML.tipo==='cong'&&ML.k2&&ML.k2>ML.k){let d=kd(ML.k);const e=kd(ML.k2);while(d<e&&days.length<62){d=add(d,1);days.push(key(d))}}
+  days.forEach(k=>setReq(k,{s:'r',t:ML.tipo,ts:Date.now()}));render()}
 /* dalla finestra del cambio: capisce che email serve */
 function mailFromEd(){const c=+$('#ed-c').value||0,v=$('#ed-s').value==='__x'?norm($('#ed-x').value):$('#ed-s').value;
   if(c)return openMail({tipo:'cons',k:edK,c});
@@ -821,8 +906,13 @@ function openTools(){if(!me){openSheet();return}const p=prefs(),n=cbCount();
    <div class="act"><button class="ok" data-act="fb-in">Accedi</button><button data-act="fb-up">Registrati</button></div>
    <div class="act"><button data-act="fb-g">Accedi con Google</button><button data-act="fb-rs">Password dimenticata</button></div>`
    :`<p class="tlst" id="tl-sync" style="font-weight:500">${fbLine()}</p>`;
+  const own=TURN_UPD&&online()&&FB.user&&FB.user.uid===OWNER_UID;
+  const upd=own?`<details class="rst"><summary>Aggiorna la turnazione (solo autore)</summary>
+   <p class="muted">Scegli il file Excel della turnazione aggiornato (Turnazione_Settore_NORD.xlsm). Prima di pubblicarlo ti mostro cosa cambia.${FB.st==='off'?' In questa anteprima si applica solo a questo dispositivo.':' Pubblicandolo, la nuova turnazione arriva a tutti i colleghi.'}</p>
+   <label class="fbtn" style="min-height:48px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;font-weight:700;cursor:pointer">Scegli il file Excel<input type="file" id="up-f" accept=".xlsm,.xlsx" hidden></label>
+   <div id="up-r"></div></details>`:'';
   $('#tl').innerHTML=`<div><h3 id="tl-t">${FB.st==='off'?'Calendario e backup':'Account, calendario e backup'}</h3><p>${nameOf(me)} · ${me}</p></div>
-   ${acc}<p class="tlst" id="tl-st" role="status"></p>
+   ${acc}<p class="tlst" id="tl-st" role="status"></p>${upd}
    <h2>Aggiungi al calendario del telefono</h2>
    <label class="muted" for="ic-p">Periodo, a partire da oggi</label>
    <select id="ic-p">${[1,2,3,6,12].map(v=>`<option value="${v}"${+p.m===v?' selected':''}>${v===1?'1 mese':v+' mesi'}</option>`).join('')}</select>
@@ -841,13 +931,41 @@ function openTools(){if(!me){openSheet();return}const p=prefs(),n=cbCount();
    <p class="tlst" id="tl-st2" role="status"></p>
    <div class="act"><button data-act="tlc">Chiudi</button></div>`;
   $('#tlsh').hidden=false}
+/* lettura del file Excel con SheetJS (caricato solo quando serve) */
+let UPD=null;
+function loadXlsx(){return window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>ok(window.XLSX);sc.onerror=ko;document.head.appendChild(sc)})}
+function parseTurni(X,buf){const wb=X.read(buf,{type:'array'});const A=wb.Sheets['AdE'],Ro=wb.Sheets['Rotazione'],Fe=wb.Sheets['Festività']||wb.Sheets['Festivita'];
+  if(!A||!Ro)throw new Error('Nel file mancano i fogli "AdE" o "Rotazione".');
+  const v=(ws,a)=>{const c=ws[a];if(!c||c.v==null||c.v==='')return null;return typeof c.v==='string'?c.v.trim()||null:c.v};
+  const base=[];for(let r=2;r<=25;r++){const m=v(Ro,'B'+r),n=v(Ro,'C'+r);base.push(m?[+m,String(n||'').trim().toUpperCase()]:[null,null])}
+  const ser=Ro.E2&&Ro.E2.v;if(typeof ser!=='number')throw new Error('Nel foglio Rotazione manca la data di partenza (cella E2).');
+  const bd=new Date(Date.UTC(1899,11,30)+ser*864e5),base0=bd.getUTCFullYear()+'-'+pad(bd.getUTCMonth()+1)+'-'+pad(bd.getUTCDate());
+  const grid=[];for(let L=1;L<=24;L++){const r=2*L+1,row=[];'EFGHIJK'.split('').forEach(c=>{const fe=v(A,c+r),fs=v(A,c+(r+1));row.push([fe==null?null:String(fe),fs==null?null:String(fs)])});grid.push(row)}
+  const local=[];if(Fe)for(let r=3;r<=7;r++){const g=v(Fe,'D'+r),m=v(Fe,'E'+r);if(g&&m)local.push([+g,+m,String(v(Fe,'F'+r)||'')])}
+  const t=new Date();return {base,base0,grid,local,updated:t.getDate()+' '+MON[t.getMonth()]+' '+t.getFullYear()}}
+function diffTurni(a,b){let celle=0,agenti=0;for(let L=0;L<24;L++)for(let k=0;k<7;k++)for(let j=0;j<2;j++)if(((a.grid[L]||[])[k]||[])[j]!==((b.grid[L]||[])[k]||[])[j])celle++;
+  for(let i=0;i<24;i++)if(JSON.stringify(a.base[i])!==JSON.stringify(b.base[i]))agenti++;return {celle,agenti,partenza:a.base0!==b.base0,feste:JSON.stringify(a.local||[])!==JSON.stringify(b.local||[])}}
+async function upFile(file){const out=$('#up-r');out.innerHTML='<p class="muted">Leggo il file…</p>';
+  try{const X=await loadXlsx();const nd=parseTurni(X,new Uint8Array(await file.arrayBuffer()));const df=diffTurni(nd,D);UPD=nd;
+    const n=nd.base.filter(x=>x[0]).length;
+    out.innerHTML=`<div class="rq"><b>File letto correttamente</b><span>${n} agenti in rotazione · partenza ${nd.base0.split('-').reverse().join('/')}</span>
+     <span>Rispetto a ora cambiano <b>${df.celle}</b> turni in tabella e <b>${df.agenti}</b> posizioni in rotazione${df.partenza?', e la data di partenza':''}${df.feste?', e le festività locali':''}.</span>
+     ${df.celle||df.agenti||df.partenza||df.feste?`<div class="act"><button class="ok" data-act="up-go">${FB.st==='off'?'Applica su questo dispositivo':'Pubblica per tutti'}</button><button data-act="up-no">Annulla</button></div>`:'<span class="muted">Nessuna differenza: non serve pubblicare.</span>'}</div>`}
+  catch(e){UPD=null;out.innerHTML=`<p class="tlst" style="color:var(--hol)">Non riesco a leggere il file: ${hx(e.message||'formato non riconosciuto')}</p>`}}
+async function upGo(){if(!UPD)return;const ver=new Date().toISOString(),out=$('#up-r');
+  try{if(online()&&FB.user&&FB.user.uid===OWNER_UID){out.innerHTML='<p class="muted">Pubblico…</p>';
+      await FB.m.setDoc(FB.m.doc(FB.db,'config','turnazione'),{d:JSON.stringify(UPD),ver,by:FB.user.uid})}
+    localStorage.setItem('turni-data',JSON.stringify({ver,d:UPD}));try{sessionStorage.setItem('turni-rl',ver)}catch(e){}location.reload()}
+  catch(e){out.innerHTML=`<p class="tlst" style="color:var(--hol)">Pubblicazione non riuscita: ${hx(e.code==='permission-denied'?'mancano i permessi nelle regole di Firestore':(e.message||'errore'))}.</p>`}}
 function doImport(txt){try{const n=bkRead(txt);tlSt(`Importati ${n} cambi.`);render()}catch(e){tlSt('Codice o file non valido.')}}
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');
-  if(!t){if(e.target.id==='sheet'){$('#sheet').hidden=true}if(e.target.id==='edsh')closeEd();if(e.target.id==='mlsh'){mlRead();$('#mlsh').hidden=true}if(e.target.id==='tlsh')$('#tlsh').hidden=true;if(e.target.id==='cmsh')$('#cmsh').hidden=true;return}
+  if(!t){if(e.target.id==='sheet'){$('#sheet').hidden=true}if(e.target.id==='edsh')closeEd();if(e.target.id==='mlsh'){mlRead();$('#mlsh').hidden=true}if(e.target.id==='tlsh')$('#tlsh').hidden=true;if(e.target.id==='infsh')$('#infsh').hidden=true;if(e.target.id==='cmsh')$('#cmsh').hidden=true;return}
   const a=t.dataset.act;
   if(a==='tools'){openTools();return}
   if(a==='fb-eye'){const i=$('#fb-p'),on=i.type==='password';i.type=on?'text':'password';t.setAttribute('aria-pressed',String(on));t.setAttribute('aria-label',on?'Nascondi la password':'Mostra la password');t.querySelector('.sl').style.display=on?'':'none';i.focus();return}
+  if(a==='up-go'){upGo();return}
+  if(a==='up-no'){UPD=null;$('#up-r').innerHTML='';return}
   if(/^fb-/.test(a)){fbDo(a);return}
   if(a==='tlc'){$('#tlsh').hidden=true;return}
   if(a==='ics'){const p={m:+$('#ic-p').value,a:$('#ic-a').checked,r:$('#ic-r').value};try{localStorage.setItem('turni-ics',JSON.stringify(p))}catch(x){}
@@ -866,7 +984,13 @@ document.addEventListener('click',e=>{
   if(a==='ml-tipo'){mlRead();ML.tipo=t.dataset.v;renderMail();return}
   if(a==='ml-add'){mlRead();if(ML.p.length<5){ML.p.push({m:0,t:''});ML.g=ML.p.map((_,i)=>(i+1)%ML.p.length)}renderMail();return}
   if(a==='ml-rm'){mlRead();ML.p.splice(+t.dataset.i,1);ML.g=ML.p.map((_,i)=>(i+1)%ML.p.length);renderMail();return}
-  if(a==='ml-f'){mlRead();ML.fascia=t.dataset.v;renderMail();return}
+  if(a==='ml-f'){mlRead();ML.fascia=t.dataset.v;ML.turno='';renderMail();return}
+  if(a==='ml-lib'){mlRead();if(ML.turno===t.dataset.v)ML.turno='';else{ML.turno=t.dataset.v;if(FASCE.includes(t.dataset.f))ML.fascia=t.dataset.f}renderMail();return}
+  if(a==='lib'){openMail({tipo:'sing',k:t.dataset.d,turno:t.dataset.t,fascia:FASCE.includes(t.dataset.f)?t.dataset.f:'mattina'});return}
+  if(a==='rq'){const v=t.dataset.v;if(v==='x')setReq(edK,null);else setReq(edK,Object.assign({},RQ[edK]||{t:'',ts:Date.now()},{s:v}));openEd(edK);render();return}
+  if(a==='xcopy'){const ok=()=>{t.textContent='Copiato ✓'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ML_XTXT).then(ok,()=>{});return}
+  if(a==='info'){openInfo();return}
+  if(a==='infc'){$('#infsh').hidden=true;return}
   if(a==='ml-g'){mlRead();ML.cong=t.dataset.v;renderMail();return}
   if(a==='ml-ol'){mlGo('ol');return}
   if(a==='ml-mt'){mlGo('mt');return}
@@ -881,6 +1005,7 @@ document.addEventListener('click',e=>{
       setOvr(me,edK,same?null:(his.canon||''));setOvr(c,edK,same?null:(mine.canon||''));
       if(!same){(SW[me]=SW[me]||{})[edK]=c;(SW[c]=SW[c]||{})[edK]=me;save();touch(me,edK);touch(c,edK)}}
     else setOvr(me,edK,canon(raw)===mine.canon?null:canon(raw));
+    if(me===home&&$('#xt-n')){const x=xCalc();setXt(edK,x.m>0?x:null)}
     closeEd();render();return}
   if(a==='tab'){location.hash=t.dataset.t;return}
   if(a==='pick'){openSheet();return}
@@ -899,28 +1024,29 @@ document.addEventListener('click',e=>{
   if(a==='mt'){const n=new Date();mo=new Date(n.getFullYear(),n.getMonth(),1);selDay=null}
   if(a==='day')selDay=t.dataset.d;
   render()});
-document.addEventListener('input',e=>{if(ML&&e.target.closest&&e.target.closest('#ml')){
+document.addEventListener('input',e=>{if(/^xt-/.test(e.target.id)&&edK){const x=xCalc(),o=$('#xt-t');if(o)o.textContent=x.m?'Straordinario: +'+fmtMin(x.m):'';}if(ML&&e.target.closest&&e.target.closest('#ml')){
     if(e.target.id==='ml-sub'||e.target.id==='ml-body'){const first=ML.mSub==null&&ML.mBody==null;
       if(e.target.id==='ml-sub')ML.mSub=e.target.value;else{ML.mBody=e.target.value;mlFit()}
       if(first){const r=document.createElement('button');r.className='mladd';r.dataset.act='ml-reset';r.textContent='↺ Rigenera il testo dai campi';$('#ml-body').after(r)}return}
     mlRead();mlPrev();return}if(e.target.id==='ed-x'){$('#ed-c').value='';markChips(norm(e.target.value))}if(e.target.id==='flt'){flt=e.target.value.trim().toLowerCase();document.querySelectorAll('tbody tr[data-n]').forEach(r=>{r.hidden=!!flt&&!r.dataset.n.includes(flt)})}});
-document.addEventListener('change',e=>{
+document.addEventListener('change',e=>{if(/^xt-[if]$/.test(e.target.id)&&edK){const x=xCalc(),o=$('#xt-t');if(o)o.textContent=x.m?'Straordinario: +'+fmtMin(x.m):''}
   if(ML&&e.target.closest&&e.target.closest('#ml')){const id=e.target.id;mlRead();
     const pm=/^ml-pm-(\d)$/.exec(id);if(pm){const x=ML.p[+pm[1]];x.m=+e.target.value||0;x.t=x.m?turnoTxt(origOf(x.m,kd(ML.k))):'';renderMail();return}
     if(/^ml-pg-/.test(id)){renderMail();return}
-    if(id==='ml-k'){const g=ML.g.slice();mlTurni();ML.g=g;renderMail();return}
+    if(id==='ml-k'){const g=ML.g.slice();mlTurni();ML.g=g;if(ML.turno&&!liberi(kd(ML.k)).some(({s})=>turnoTxt(s)===ML.turno))ML.turno='';renderMail();return}
     mlPrev();return}if(e.target.id==='q'){q=e.target.value;render()}
   if(e.target.id==='ade-m'){adeMo=kd(e.target.value);adeWk=null;render()}
   if(e.target.id==='ade-f'){adeFull=e.target.checked;try{localStorage.setItem('turni-ade-full',adeFull?'1':'0')}catch(x){}render()}
   if(e.target.id==='ed-s'){const x=$('#ed-x');x.hidden=e.target.value!=='__x';if(!x.hidden)x.focus();$('#ed-c').value='';markChips(e.target.value)}
   if(e.target.id==='ed-c'&&e.target.value){const os=origOf(+e.target.value,kd(edK));setSel(os.canon||'');markChips('')}
+  if(e.target.id==='up-f'&&e.target.files[0]){upFile(e.target.files[0]);e.target.value=''}
   if(e.target.id==='bk-f'&&e.target.files[0]){const r=new FileReader();r.onload=()=>doImport(String(r.result));r.readAsText(e.target.files[0]);e.target.value=''}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#sheet').hidden=true;$('#tlsh').hidden=true;$('#cmsh').hidden=true;$('#mlsh').hidden=true;closeEd()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#sheet').hidden=true;$('#tlsh').hidden=true;$('#cmsh').hidden=true;$('#mlsh').hidden=true;$('#infsh').hidden=true;closeEd()}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.row[data-act]')){e.preventDefault();openEd(e.target.dataset.d)}});
 window.addEventListener('hashchange',render);
 if(NARROW.addEventListener)NARROW.addEventListener('change',()=>{if(tab==='ade')render()});
 window.addEventListener('resize',()=>{const hd=$('.top');if(hd)document.documentElement.style.setProperty('--hdr',Math.round(hd.getBoundingClientRect().bottom)+'px')});
-setInterval(()=>{if(tab==='oggi'&&$('#sheet').hidden&&$('#edsh').hidden&&$('#tlsh').hidden&&$('#cmsh').hidden&&$('#mlsh').hidden)render()},60000);
+setInterval(()=>{if(tab==='oggi'&&$('#sheet').hidden&&$('#edsh').hidden&&$('#tlsh').hidden&&$('#cmsh').hidden&&$('#mlsh').hidden&&$('#infsh').hidden)render()},60000);
 render();
 if(!me)openSheet();
 if(FIREBASE_CONFIG)fbStart();
