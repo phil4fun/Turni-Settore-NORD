@@ -358,7 +358,7 @@ const D0={"base":[[30134,"TOMBESI"],[35063,"CECCHINI"],[null,null],[32583,"NARDI
 D0.ver=D0.ver||'2026-10-28';let D=D0;
 try{const o=JSON.parse(localStorage.getItem('turni-data')||'null');if(o&&o.d&&o.ver>D0.ver&&Array.isArray(o.d.grid)&&o.d.grid.length===24&&Array.isArray(o.d.base)&&o.d.base.length===24)D=Object.assign({},o.d,{ver:o.ver})}catch(e){}
 const OWNER_UID='g7uD9eJvlKctw6L8WyCp8C04L7p2';
-const TURN_UPD=false; /* aggiornamento turnazione da Excel: si attiva dopo aver aggiunto le regole config in Firestore */
+const TURN_UPD=true;
 const SALA='salaquadri.ispettivo@atac.roma.it';
 const DAY=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'], DAYL=['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'];
 const MON=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
