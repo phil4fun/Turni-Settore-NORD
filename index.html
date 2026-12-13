@@ -850,8 +850,12 @@ function mlGo(app){mlRead();const t=mlFinal(),to=ML.f.to||'';
   const cc=ML.cc?'&cc='+encodeURIComponent(ML.cc):'';
   mlMark();
   const q=cc.slice(1)+(cc?'&':'')+'subject='+encodeURIComponent(t.sub)+'&body='+encodeURIComponent(t.body);
+  if(app==='ol'&&!isPhone()){/* sul PC l'app Outlook ignora i dati: si usa Outlook sul web, gia compilato */
+    window.open('https://outlook.office.com/mail/deeplink/compose?to='+encodeURIComponent(to)+'&'+q,'_blank','noopener');
+    $('#ml-st').textContent='Si apre Outlook nel browser con l\'email già pronta. Se preferisci l\'app Outlook del PC usa "Altra app email" (deve essere la tua app email predefinita).';return}
   location.href=app==='ol'?'ms-outlook://compose?to='+encodeURIComponent(to)+'&'+q:'mailto:'+encodeURIComponent(to)+'?'+q;
   $('#ml-st').textContent=app==='ol'?'Se Outlook non si apre, controlla che sia installato oppure usa "Altra app email".':''}
+function isPhone(){return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))}
 /* segna sul calendario che la richiesta è partita (per il congedo su più giorni, tutti i giorni) */
 function mlMark(){const days=[ML.k];if(ML.tipo==='cong'&&ML.k2&&ML.k2>ML.k){let d=kd(ML.k);const e=kd(ML.k2);while(d<e&&days.length<62){d=add(d,1);days.push(key(d))}}
   days.forEach(k=>setReq(k,{s:'r',t:ML.tipo,ts:Date.now()}));render()}
