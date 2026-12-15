@@ -224,6 +224,9 @@ td.s.cb{box-shadow:inset 0 0 0 2px var(--brand-ink)}
 .xs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ed input[type=time]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0 12px;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:46px;text-align:center}
 .xtot{font-weight:700;color:var(--brand)}
+.row .nt{font-size:13px;color:var(--brand);margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ntc{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ed textarea#ed-n{width:100%;min-height:64px;font:16px/1.4 var(--body);padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);resize:vertical;text-transform:none}
 .ed #xt-h,.ed #xt-n{text-transform:none}
 .lnk{border:0;background:none;color:inherit;text-decoration:underline;font:inherit;padding:0 2px;cursor:pointer}
 .info p{margin:0}
@@ -433,10 +436,12 @@ function clearSw(m,k){const o=SW[m]&&SW[m][k];if(!o)return;delete SW[m][k];if(!O
 /* richieste alla sala quadri e straordinari: solo dell'agente scelto all'inizio, per giorno */
 let RQ={},XT={};try{RQ=JSON.parse(localStorage.getItem('turni-req')||'{}')||{}}catch(e){RQ={}}
 try{XT=JSON.parse(localStorage.getItem('turni-xtra')||'{}')||{}}catch(e){XT={}}
-function saveRX(){try{localStorage.setItem('turni-req',JSON.stringify(RQ));localStorage.setItem('turni-xtra',JSON.stringify(XT))}catch(e){}}
+let NT={};try{NT=JSON.parse(localStorage.getItem('turni-note')||'{}')||{}}catch(e){NT={}}
+function saveRX(){try{localStorage.setItem('turni-req',JSON.stringify(RQ));localStorage.setItem('turni-xtra',JSON.stringify(XT));localStorage.setItem('turni-note',JSON.stringify(NT))}catch(e){}}
 function putFB(field,k,val){if(!online())return;FB.m.setDoc(FB.ref,{[field]:{[k]:val==null?FB.m.deleteField():val}},{merge:true}).catch(()=>{})}
 function setReq(k,v){if(v==null)delete RQ[k];else RQ[k]=v;saveRX();putFB('r',k,v)}
 function setXt(k,v){if(v==null)delete XT[k];else XT[k]=v;saveRX();putFB('x',k,v)}
+function setNt(k,v){v=(v||'').trim().slice(0,300);if((NT[k]||'')===v)return;if(!v)delete NT[k];else NT[k]=v;saveRX();putFB('n',k,v||null)}
 const RQL={r:'Richiesto',a:'Approvato',n:'Rifiutato'};
 const fmtMin=m=>{m=Math.round(m);return Math.floor(m/60)+' h'+(m%60?' '+pad(m%60):'')};
 function cleanDays(o,f){const r={};for(const k in (o||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&o[k]&&typeof o[k]==='object'){const v=f(o[k]);if(v)r[k]=v}return r}
@@ -492,10 +497,13 @@ async function fbStart(){
             if(SW[m]&&SW[m][k]){(up.s[m]=up.s[m]||{})[k]=SW[m][k];(rs[m]=rs[m]||{})[k]=SW[m][k]}}
           if(n)fs.setDoc(FB.ref,Object.assign(up,{agg:fs.serverTimestamp()}),{merge:true}).catch(()=>{});
           try{localStorage.setItem(mk,'1')}catch(e){}}
-        {const rr=cleanDays(d.r,okR),rx=cleanDays(d.x,okX),m2='turni-fb-mig2-'+user.uid;let mg=false;try{mg=first&&localStorage.getItem(m2)!=='1'}catch(e){}
+        {const rr=cleanDays(d.r,okR),rx=cleanDays(d.x,okX),rn={},m2='turni-fb-mig2-'+user.uid;let mg=false;try{mg=first&&localStorage.getItem(m2)!=='1'}catch(e){}
           if(mg){const up={r:{},x:{}};let n=0;for(const k in RQ)if(!rr[k]){up.r[k]=RQ[k];rr[k]=RQ[k];n++}for(const k in XT)if(!rx[k]){up.x[k]=XT[k];rx[k]=XT[k];n++}
             if(n)fs.setDoc(FB.ref,up,{merge:true}).catch(()=>{});try{localStorage.setItem(m2,'1')}catch(e){}}
-          RQ=rr;XT=rx;saveRX()}
+          if(d.n&&typeof d.n==='object')for(const k in d.n)if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&typeof d.n[k]==='string'&&d.n[k].trim())rn[k]=d.n[k].slice(0,300);
+          {const m3='turni-fb-mig3-'+user.uid;let mg3=false;try{mg3=first&&localStorage.getItem(m3)!=='1'}catch(e){}
+           if(mg3){const up={};for(const k in NT)if(!rn[k]){up[k]=NT[k];rn[k]=NT[k]}if(Object.keys(up).length)fs.setDoc(FB.ref,{n:up},{merge:true}).catch(()=>{});try{localStorage.setItem(m3,'1')}catch(e){}}}
+          RQ=rr;XT=rx;NT=rn;saveRX()}
         if(d.firma&&typeof d.firma==='object'){try{if(!localStorage.getItem('turni-firma'))localStorage.setItem('turni-firma',JSON.stringify(d.firma))}catch(e){}}
         first=false;CB=rc;SW=rs;save();refreshSoft()},
         e=>{FB.err='Non riesco a leggere i cambi online: uso la copia sul telefono.';refreshSoft()});
@@ -538,10 +546,10 @@ const route=()=>{const h=(location.hash||'').slice(1);tab=TABS.some(t=>t[0]===h)
 
 /* ---- componenti ---- */
 function needMe(){return `<div class="empty"><b>Scegli un agente</b>Per vedere i turni serve sapere di chi.<br><button class="cta" data-act="pick">Scegli</button></div>`}
-function dayRow(s,today){const h=holName(s.d),k=key(s.d),mine=me&&me===home,rq=mine&&RQ[k],xt=mine&&XT[k];
+function dayRow(s,today){const h=holName(s.d),k=key(s.d),mine=me&&me===home,rq=mine&&RQ[k],xt=mine&&XT[k],nt=mine&&NT[k];
   const sub=[subOf(s),h,s.sw?'scambio con '+s.sw:'',s.cb?'al posto di '+short(s.orig):'',xt?'straordinario +'+fmtMin(xt.m):''].filter(Boolean).join(' · ');
   return `<div class="row f-${s.fascia}${today?' is-today':''}" data-act="edit" data-d="${key(s.d)}" role="button" tabindex="0" aria-label="${fmtDL(s.d)}: ${titleOf(s)}. Tocca per segnare un cambio"><div class="dd"><span>${DAY[wkIdx(s.d)]}</span><b>${s.d.getDate()}</b></div>
-  <div><div class="t">${titleOf(s)}</div><div class="s">${sub}</div></div>${rq?`<span class="tag st-${rq.s}">${RQL[rq.s]}</span>`:s.cb?'<span class="tag cb">Cambio</span>':h?'<span class="tag">Festa</span>':'<span></span>'}</div>`}
+  <div><div class="t">${titleOf(s)}</div><div class="s">${sub}</div>${nt?`<div class="nt">${hx(nt)}</div>`:''}</div>${rq?`<span class="tag st-${rq.s}">${RQL[rq.s]}</span>`:s.cb?'<span class="tag cb">Cambio</span>':h?'<span class="tag">Festa</span>':'<span></span>'}</div>`}
 function weekNav(){const e=add(wk,6);const cur=wk.getTime()===mon(new Date()).getTime();
   const lbl=`${wk.getDate()} ${wk.getMonth()===e.getMonth()?'':MON[wk.getMonth()]+' '}– ${e.getDate()} ${MON[e.getMonth()]}`;
   return `<div class="nav"><button class="btn" data-act="wp" aria-label="Settimana precedente">‹</button>
@@ -560,6 +568,7 @@ function vOggi(){
   const h=holName(today);
   let out=`<h2>Oggi · ${fmtDL(today)}${h?' · '+h:''}</h2><div class="hero f-${t0.fascia}"><span class="k">${FNAME[t0.fascia]||'Turno'}</span>
    <span class="big">${t0.kind==='t'?t0.code:t0.code||'—'}</span>${t0.kind==='t'?`<span class="time">${t0.hm} – ${t0.end_hm}${t0.over?' (+1)':''}</span>`:''}<span class="st">${st}</span>${t0.cb?`<span class="st"><b>${t0.sw?'Scambio con '+t0.sw:'Cambio turno'}</b> · al posto di ${short(t0.orig)}</span>`:''}</div>`;
+  if(me===home&&NT[key(today)])out+=`<div class="card ntc"><b>Nota di oggi</b><div>${hx(NT[key(today)])}</div></div>`;
   if(cur&&cur!==t0)out+=`<div class="card" style="margin-top:10px"><b>Ancora in servizio</b><div class="muted">Turno iniziato ieri alle ${cur.hm}, finisce alle ${cur.end_hm} (tra ${dur(cur.end-now)})</div></div>`;
   out+=`<h2>Prossimi giorni</h2><div class="rows">`+list.slice(2,6).map(s=>dayRow(s,false)).join('')+`</div>`;
   out+=`<p class="muted" style="margin-top:14px">${BASE.find(a=>a.m===me).n} è in Riga ${lineOf(me,today)} questa settimana.</p>`;return out}
@@ -741,6 +750,7 @@ function openEd(k){if(!me)return;edK=k;const d=kd(k),s=shiftOf(me,d),o=s.cb?s.or
    <input type="text" id="ed-x" placeholder="Es. FERIE oppure B12-05:10" autocomplete="off" value="${known?'':(s.canon||'')}"${known?' hidden':''}>
    <label for="ed-c" class="muted">Oppure scambia con un collega (vale per entrambi)</label>
    <select id="ed-c"><option value="">Nessuno scambio</option>${BASE.filter(a=>a.m&&a.m!==me).sort((a,b)=>a.n<b.n?-1:1).map(a=>`<option value="${a.m}"${s.sw&&SW[me][k]===a.m?' selected':''}>${a.n} — ${short(origOf(a.m,d))}</option>`).join('')}</select>
+   ${me===home?`<label for="ed-n" class="muted">Note (solo per te)</label><textarea id="ed-n" rows="2" maxlength="300" placeholder="Es. chiesto a Rossi, in attesa di risposta">${hx(NT[k]||'')}</textarea>`:''}
    <div class="act"><button class="ok" data-act="eds">Salva</button>${s.cb?'<button class="rm" data-act="edr">Ripristina originale</button>':''}<button data-act="edc">Annulla</button></div>
    ${me===home?edExtra(k,d):''}
    <button class="mlbtn" data-act="mail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Prepara l'email per la sala quadri</button>`;
@@ -879,7 +889,7 @@ function buildIcs(months,all,rem){
   const t0=sod(new Date()),end=new Date(t0.getFullYear(),t0.getMonth()+months,t0.getDate()),now=UT(new Date());
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Turni Settore Nord//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Turni '+esc(nameOf(me)),'X-WR-TIMEZONE:Europe/Rome'];let n=0;
   for(let d=t0;d<end;d=add(d,1)){const s=shiftOf(me,d);if(s.kind==='n'||(s.kind==='a'&&!all))continue;
-    const note=[s.kind==='t'?FNAME[s.fascia]:subOf(s),s.line?'Riga '+s.line:'',s.sw?'Scambio con '+s.sw:'',s.cb?'Al posto di '+short(s.orig):''].filter(Boolean).join(' · ');
+    const note=[s.kind==='t'?FNAME[s.fascia]:subOf(s),s.line?'Riga '+s.line:'',s.sw?'Scambio con '+s.sw:'',s.cb?'Al posto di '+short(s.orig):'',me===home&&NT[key(d)]?'Nota: '+NT[key(d)]:''].filter(Boolean).join(' · ');
     L.push('BEGIN:VEVENT','UID:'+me+'-'+key(d)+'@turni-settore-nord','DTSTAMP:'+now);
     if(s.kind==='t')L.push('DTSTART:'+UT(s.start),'DTEND:'+UT(s.end),'SUMMARY:'+esc(s.code+' '+s.hm+'–'+s.end_hm+(s.cb?' (cambio)':'')));
     else L.push('DTSTART;VALUE=DATE:'+DV(d),'DTEND;VALUE=DATE:'+DV(add(d,1)),'SUMMARY:'+esc((s.code==='RIPOSO'?'Riposo':s.code.charAt(0)+s.code.slice(1).toLowerCase())+(s.cb?' (cambio)':'')),'TRANSP:TRANSPARENT');
@@ -1009,6 +1019,7 @@ document.addEventListener('click',e=>{
       setOvr(me,edK,same?null:(his.canon||''));setOvr(c,edK,same?null:(mine.canon||''));
       if(!same){(SW[me]=SW[me]||{})[edK]=c;(SW[c]=SW[c]||{})[edK]=me;save();touch(me,edK);touch(c,edK)}}
     else setOvr(me,edK,canon(raw)===mine.canon?null:canon(raw));
+    if(me===home&&$('#ed-n'))setNt(edK,$('#ed-n').value);
     if(me===home&&$('#xt-n')){const x=xCalc();setXt(edK,x.m>0?x:null)}
     closeEd();render();return}
   if(a==='tab'){location.hash=t.dataset.t;return}
