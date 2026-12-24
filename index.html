@@ -225,6 +225,10 @@ td.s.cb{box-shadow:inset 0 0 0 2px var(--brand-ink)}
 .ed input[type=time]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0 12px;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:46px;text-align:center}
 .xtot{font-weight:700;color:var(--brand)}
 .row .nt{font-size:13px;color:var(--brand);margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bbw{margin:0;font-size:14px;color:var(--hol);font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:min(92vw,460px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:600;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.ed input[type=date]#gc-fr{width:100%;max-width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;-webkit-appearance:none;appearance:none}
 .ntc{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
 .ed textarea#ed-n{width:100%;min-height:64px;font:16px/1.4 var(--body);padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);resize:vertical;text-transform:none}
 .ed #xt-h,.ed #xt-n{text-transform:none}
@@ -360,6 +364,8 @@ const D0={"base":[[30134,"TOMBESI"],[35063,"CECCHINI"],[null,null],[32583,"NARDI
 /* turnazione: quella scritta qui sotto, oppure quella più recente pubblicata dall'autore dall'app (salvata sul telefono) */
 D0.ver=D0.ver||'2026-10-28';let D=D0;
 try{const o=JSON.parse(localStorage.getItem('turni-data')||'null');if(o&&o.d&&o.ver>D0.ver&&Array.isArray(o.d.grid)&&o.d.grid.length===24&&Array.isArray(o.d.base)&&o.d.base.length===24)D=Object.assign({},o.d,{ver:o.ver})}catch(e){}
+/* preload accesso Google se il calendario è collegato */
+setTimeout(()=>{try{if(JSON.parse(localStorage.getItem('turni-gcal')||'{}').on&&typeof gcLoad==='function')gcLoad().catch(()=>{})}catch(e){}},1500);
 const OWNER_UID='g7uD9eJvlKctw6L8WyCp8C04L7p2';
 const TURN_UPD=true;
 const SALA='salaquadri.ispettivo@atac.roma.it';
@@ -504,6 +510,9 @@ async function fbStart(){
           {const m3='turni-fb-mig3-'+user.uid;let mg3=false;try{mg3=first&&localStorage.getItem(m3)!=='1'}catch(e){}
            if(mg3){const up={};for(const k in NT)if(!rn[k]){up[k]=NT[k];rn[k]=NT[k]}if(Object.keys(up).length)fs.setDoc(FB.ref,{n:up},{merge:true}).catch(()=>{});try{localStorage.setItem(m3,'1')}catch(e){}}}
           RQ=rr;XT=rx;NT=rn;saveRX()}
+        {const rb={};if(d.b&&typeof d.b==='object')for(const k in d.b)if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&BBL[d.b[k]])rb[k]=d.b[k];
+          if(first)for(const k in BB)if(!rb[k]){rb[k]=BB[k];putFB('b',k,BB[k])}BB=rb;saveBB();
+          if(d.gcal&&typeof d.gcal==='object'&&d.gcal.on&&!gcGet().on){try{localStorage.setItem('turni-gcal',JSON.stringify(Object.assign({},GC0,d.gcal)))}catch(e){}gcLoad().catch(()=>{})}}
         if(d.firma&&typeof d.firma==='object'){try{if(!localStorage.getItem('turni-firma'))localStorage.setItem('turni-firma',JSON.stringify(d.firma))}catch(e){}}
         first=false;CB=rc;SW=rs;save();refreshSoft()},
         e=>{FB.err='Non riesco a leggere i cambi online: uso la copia sul telefono.';refreshSoft()});
@@ -546,8 +555,8 @@ const route=()=>{const h=(location.hash||'').slice(1);tab=TABS.some(t=>t[0]===h)
 
 /* ---- componenti ---- */
 function needMe(){return `<div class="empty"><b>Scegli un agente</b>Per vedere i turni serve sapere di chi.<br><button class="cta" data-act="pick">Scegli</button></div>`}
-function dayRow(s,today){const h=holName(s.d),k=key(s.d),mine=me&&me===home,rq=mine&&RQ[k],xt=mine&&XT[k],nt=mine&&NT[k];
-  const sub=[subOf(s),h,s.sw?'scambio con '+s.sw:'',s.cb?'al posto di '+short(s.orig):'',xt?'straordinario +'+fmtMin(xt.m):''].filter(Boolean).join(' · ');
+function dayRow(s,today){const h=holName(s.d),k=key(s.d),mine=me&&me===home,rq=mine&&RQ[k],xt=mine&&XT[k],nt=mine&&NT[k],bb=mine&&home===KIDS_M&&BB[k];
+  const sub=[subOf(s),h,s.sw?'scambio con '+s.sw:'',s.cb?'al posto di '+short(s.orig):'',xt?'straordinario +'+fmtMin(xt.m):'',bb?(bb==='t'?'con le bambine':'bambine il pomeriggio'):''].filter(Boolean).join(' · ');
   return `<div class="row f-${s.fascia}${today?' is-today':''}" data-act="edit" data-d="${key(s.d)}" role="button" tabindex="0" aria-label="${fmtDL(s.d)}: ${titleOf(s)}. Tocca per segnare un cambio"><div class="dd"><span>${DAY[wkIdx(s.d)]}</span><b>${s.d.getDate()}</b></div>
   <div><div class="t">${titleOf(s)}</div><div class="s">${sub}</div>${nt?`<div class="nt">${hx(nt)}</div>`:''}</div>${rq?`<span class="tag st-${rq.s}">${RQL[rq.s]}</span>`:s.cb?'<span class="tag cb">Cambio</span>':h?'<span class="tag">Festa</span>':'<span></span>'}</div>`}
 function weekNav(){const e=add(wk,6);const cur=wk.getTime()===mon(new Date()).getTime();
@@ -555,6 +564,109 @@ function weekNav(){const e=add(wk,6);const cur=wk.getTime()===mon(new Date()).ge
   return `<div class="nav"><button class="btn" data-act="wp" aria-label="Settimana precedente">‹</button>
   <div class="lbl">${lbl}<small>${e.getFullYear()}${me?' · Riga '+lineOf(me,wk):''}</small></div>
   <button class="btn" data-act="wn" aria-label="Settimana successiva">›</button>${cur?'':'<button class="btn today" data-act="wt">Oggi</button>'}</div>`}
+
+/* ---- Google Calendar: turni nel calendario scelto (es. "Filippo") e giorni con le bambine (es. "Viola ed Alice") ----
+   GCAL_CLIENT_ID: codice client OAuth della console Google Cloud. Se resta null l'app mostra un'anteprima simulata. */
+const GCAL_CLIENT_ID='14305943110-tmna7mhqrvspp7qmbjq9lti17h7c74l5.apps.googleusercontent.com';
+const GC_DEMO=!GCAL_CLIENT_ID;
+const KIDS_M=34371; /* le funzioni per Viola e Alice compaiono solo a Filippo */
+const kidsOn=()=>home===KIDS_M&&me===home;
+let BB={};try{BB=JSON.parse(localStorage.getItem('turni-bimbe')||'{}')||{}}catch(e){BB={}}
+const BBL={p:'Solo pomeriggio (da scuola)',t:'Tutto il giorno'};
+function saveBB(){try{localStorage.setItem('turni-bimbe',JSON.stringify(BB))}catch(e){}}
+function setBb(k,v){if(!BBL[v])v=null;if((BB[k]||null)===v)return false;if(v)BB[k]=v;else delete BB[k];saveBB();putFB('b',k,v);return true}
+const GC0={on:false,ct:'',cb:'',ctn:'',cbn:'',from:''};
+function gcGet(){try{return Object.assign({},GC0,JSON.parse(localStorage.getItem('turni-gcal')||'{}'))}catch(e){return Object.assign({},GC0)}}
+function gcSet(o){const g=Object.assign(gcGet(),o);try{localStorage.setItem('turni-gcal',JSON.stringify(g))}catch(e){}
+  if(online())FB.m.setDoc(FB.ref,{gcal:g},{merge:true}).catch(()=>{});return g}
+const GC={tok:null,exp:0,cli:null,cals:null,log:[],dv:{}};
+function gcLoad(){if(GC_DEMO||(window.google&&google.accounts&&google.accounts.oauth2))return Promise.resolve();
+  if(GC.lp)return GC.lp;return GC.lp=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=ok;sc.onerror=()=>{GC.lp=null;ko(new Error('Non riesco a caricare l\'accesso Google.'))};document.head.appendChild(sc)})}
+const gcOk=()=>GC.tok&&Date.now()<GC.exp-60000;
+/* va chiamata dentro il tocco dell'utente: Google apre la sua finestra solo così */
+function gcAuth(){if(gcOk())return Promise.resolve();
+  if(GC_DEMO){GC.tok='demo';GC.exp=Date.now()+36e5;return Promise.resolve()}
+  if(!(window.google&&google.accounts&&google.accounts.oauth2)){gcLoad().catch(()=>{});return Promise.reject(new Error('Accesso Google non ancora pronto: riprova tra un attimo.'))}
+  return new Promise((ok,ko)=>{
+    if(!GC.cli)GC.cli=google.accounts.oauth2.initTokenClient({client_id:GCAL_CLIENT_ID,scope:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly',callback:()=>{}});
+    GC.cli.callback=r=>{if(r&&r.access_token){GC.tok=r.access_token;GC.exp=Date.now()+(+r.expires_in||3600)*1000;ok()}else ko(new Error('Permesso Google non concesso.'))};
+    GC.cli.error_callback=()=>ko(new Error('Finestra di Google chiusa o bloccata.'));
+    GC.cli.requestAccessToken({prompt:gcGet().on?'':'consent'})})}
+async function gApi(method,path,body){
+  if(GC_DEMO)return gDemo(method,path,body);
+  const r=await fetch('https://www.googleapis.com/calendar/v3'+path,{method,headers:{Authorization:'Bearer '+GC.tok,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){GC.tok=null;const e=new Error('Accesso Google scaduto: riprova.');e.status=401;throw e}
+  if(r.status===204)return null;const j=await r.json().catch(()=>null);
+  if(!r.ok){const e=new Error((j&&j.error&&j.error.message)||('Errore '+r.status));e.status=r.status;throw e}return j}
+/* anteprima: simula Google Calendar senza contattarlo */
+function gDemo(method,path,body){const cals=[{id:'demo-filippo',summary:'Filippo'},{id:'demo-viola',summary:'Viola ed Alice'},{id:'demo-pers',summary:'Personale'}];
+  if(path.startsWith('/users/me/calendarList'))return Promise.resolve({items:cals});
+  const m=/^\/calendars\/([^/]+)\/events(?:\/([^?]+))?(\?.*)?$/.exec(path);if(!m)return Promise.reject(new Error('demo'));
+  const c=decodeURIComponent(m[1]),id=m[2],ev=GC.dv[c]=GC.dv[c]||{},nm=(cals.find(x=>x.id===c)||{}).summary||c;
+  const lg=t=>{GC.log.unshift(nm+': '+t);GC.log.length=Math.min(GC.log.length,12)};
+  if(method==='GET'&&!id){if(c==='demo-filippo'&&!GC.dv.seed){GC.dv.seed=1;const t=key(new Date());
+      ev['old1']={id:'old1',iCalUID:home+'-'+t+'@turni-settore-nord',summary:'Turno importato dal file .ics',start:{date:t}};
+      ev['old2']={id:'old2',iCalUID:'abc@google.com',summary:'SN2 12:30 (scritto a mano)',start:{date:t}}}
+    return Promise.resolve({items:Object.values(ev).filter(x=>x.status!=='cancelled')})}
+  if(method==='PUT'){if(!ev[id]){const e=new Error('Not Found');e.status=404;return Promise.reject(e)}ev[id]=Object.assign({id},body);lg('aggiornato '+body.summary);return Promise.resolve(ev[id])}
+  if(method==='POST'){ev[body.id]=body;lg('creato '+body.summary);return Promise.resolve(body)}
+  if(method==='DELETE'){if(!ev[id]||ev[id].status==='cancelled'){const e=new Error('Gone');e.status=410;return Promise.reject(e)}lg('tolto '+(ev[id].summary||id));ev[id].status='cancelled';return Promise.resolve(null)}
+  return Promise.reject(new Error('demo'))}
+const gEv=(cal,id)=>`/calendars/${encodeURIComponent(cal)}/events${id?'/'+id:''}`;
+async function gUpsert(cal,id,ev){try{return await gApi('PUT',gEv(cal,id),ev)}catch(e){if(e.status===404)return gApi('POST',gEv(cal),Object.assign({id},ev));throw e}}
+async function gDel(cal,id){try{await gApi('DELETE',gEv(cal,id))}catch(e){if(e.status!==404&&e.status!==410)throw e}}
+const gId=(p,k)=>p+k.replace(/-/g,'');
+const lDT=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate())+'T'+pad(dt.getHours())+':'+pad(dt.getMinutes())+':00';
+function gcTurnoEv(k){const d=kd(k),s=shiftOf(home,d);if(!s.code)return null;
+  const x=XT[k],desc=[s.kind==='t'?FNAME[s.fascia]:subOf(s),s.line?'Riga '+s.line:'',s.sw?'Scambio con '+s.sw:'',s.cb?'Al posto di '+short(s.orig):'',
+    x?'Straordinario +'+fmtMin(x.m)+(x.n?' ('+x.n+')':''):'',NT[k]?'Nota: '+NT[k]:'','— aggiornato da Turni Settore Nord'].filter(Boolean).join('\n');
+  const ev={summary:(s.kind==='t'?s.code+' '+s.hm+'–'+s.end_hm:(s.code==='RIPOSO'?'Riposo':s.code.charAt(0)+s.code.slice(1).toLowerCase()))+(s.cb?' (cambio)':''),
+    description:desc,status:'confirmed',extendedProperties:{private:{tsn:'1'}}};
+  if(s.kind==='t'){ev.start={dateTime:lDT(s.start),timeZone:'Europe/Rome'};ev.end={dateTime:lDT(s.end),timeZone:'Europe/Rome'};ev.transparency='opaque'}
+  else{ev.start={date:k};ev.end={date:key(add(d,1))};ev.transparency='transparent'}return ev}
+function gcBimbeEv(k){const v=BB[k];if(!v)return null;const s=shiftOf(home,kd(k));
+  return{summary:v==='t'?'Viola e Alice con papà':'Viola e Alice: pomeriggio con papà (da scuola)',
+    description:'Turno di papà: '+(s.code?titleOf(s):'—')+(NT[k]?'\nNota: '+NT[k]:'')+'\n— aggiornato da Turni Settore Nord',
+    start:{date:k},end:{date:key(add(kd(k),1))},transparency:'transparent',status:'confirmed',extendedProperties:{private:{tsn:'1'}}}}
+async function gcDay(k){const g=gcGet();
+  if(g.ct&&(!g.from||k>=g.from)){const ev=gcTurnoEv(k),id=gId('tsn'+home,k);if(ev)await gUpsert(g.ct,id,ev);else await gDel(g.ct,id)}
+  if(g.cb&&home===KIDS_M){const ev=gcBimbeEv(k),id=gId('vab',k);if(ev)await gUpsert(g.cb,id,ev);else await gDel(g.cb,id)}}
+/* dopo "Salva": aggiorna i calendari Google per quel giorno (chiamata dentro il tocco) */
+function gcAfterSave(k){const g=gcGet();if(!g.on||me!==home)return;
+  gcAuth().then(()=>gcDay(k)).then(()=>toast('Google Calendar aggiornato'),e=>toast('Google Calendar non aggiornato: '+(e&&e.message||'errore')))}
+let TT=0;function toast(m){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.appendChild(e)}
+  e.textContent=m;e.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>e.classList.remove('on'),m.length>60?6500:3200)}
+function gcBox(){if(me!==home)return '';const g=gcGet(),st='<p class="tlst" id="gc-st" role="status"></p>';
+  const demo=GC_DEMO?'<p class="muted"><b>Anteprima:</b> Google non viene contattato, i calendari e le operazioni sono simulati.</p>':'';
+  if(!g.on)return `<h2>Google Calendar</h2>${demo}<p class="muted">Collega il tuo Google Calendar: ogni volta che premi Salva, il turno (con cambi, note e straordinari)${home===KIDS_M?' e i giorni con Viola e Alice si aggiornano':' si aggiorna'} subito nel calendario che scegli. Niente doppioni: ogni giorno ha un solo evento, che viene modificato.</p>
+   <div class="act"><button class="ok" data-act="gc-on">Collega Google Calendar</button></div>${st}`;
+  const cal=(id,v,nm)=>`<select id="${id}"><option value="">Non usare</option>${(GC.cals||(v?[{id:v,summary:nm||v}]:[])).map(c=>`<option value="${hx(c.id)}"${c.id===v?' selected':''}>${hx(c.summary)}</option>`).join('')}</select>`;
+  return `<h2>Google Calendar</h2>${demo}
+   <label class="muted" for="gc-ct">Calendario dei turni</label>${cal('gc-ct',g.ct,g.ctn)}
+   ${home===KIDS_M?`<label class="muted" for="gc-cb">Calendario delle bambine</label>${cal('gc-cb',g.cb,g.cbn)}`:''}
+   <label class="muted" for="gc-fr">Turni nel calendario a partire dal</label><input type="date" id="gc-fr" value="${hx(g.from||key(new Date()))}">
+   <div class="act"><button class="ok" data-act="gc-sync">Sincronizza i prossimi 2 mesi</button></div>
+   <div class="act"><button data-act="gc-cal">Ricarica l'elenco dei calendari</button><button data-act="gc-off">Scollega</button></div>${st}<div id="gc-r"></div>
+   ${GC_DEMO&&GC.log.length?`<details class="rst"><summary>Operazioni simulate · ${GC.log.length}</summary><p class="muted" style="white-space:pre-line">${hx(GC.log.join('\n'))}</p></details>`:''}`}
+const gcSt=m=>{const e=$('#gc-st');if(e)e.textContent=m};
+function gcRead(){const ct=$('#gc-ct'),cb=$('#gc-cb')||{value:'',options:[],selectedIndex:-1},fr=$('#gc-fr');if(!ct)return gcGet();const nm=sel=>sel.value?sel.options[sel.selectedIndex].text:'';
+  return gcSet({ct:ct.value,cb:cb.value,ctn:nm(ct),cbn:nm(cb),from:/^\d{4}-\d{2}-\d{2}$/.test(fr.value)?fr.value:''})}
+async function gcCals(){const j=await gApi('GET','/users/me/calendarList?minAccessRole=writer&maxResults=250');GC.cals=(j&&j.items||[]).map(c=>({id:c.id,summary:c.summaryOverride||c.summary}));return GC.cals}
+let GCX=null;
+async function gcSync(){const g=gcRead();if(!g.ct&&!g.cb){gcSt('Scegli almeno un calendario.');return}
+  const t=key(new Date()),a=g.from&&g.from>t?g.from:t,days=[];for(let d=kd(a),i=0;i<61;i++,d=add(d,1))days.push(key(d));
+  let n=0,old=0;GCX=null;gcSt('Aggiorno 0 / '+days.length+'…');
+  for(const k of days){await gcDay(k);n++;if(n%5===0)gcSt('Aggiorno '+n+' / '+days.length+'…')}
+  for(const k in BB)if(k<a&&k>=t)await gcDay(k);
+  if(g.ct){const j=await gApi('GET',gEv(g.ct)+'?singleEvents=true&maxResults=2500&timeMin='+encodeURIComponent(kd(a).toISOString())+'&timeMax='+encodeURIComponent(add(kd(a),61).toISOString()));
+    const mine=new RegExp('^tsn'+home+'\\d{8}$'),oth=[];
+    for(const ev of (j&&j.items)||[]){if(ev.status==='cancelled'||mine.test(ev.id))continue;
+      if(/@turni-settore-nord$/.test(ev.iCalUID||'')){await gDel(g.ct,ev.id);old++}else oth.push(ev)}
+    if(oth.length)GCX=oth}
+  gcSt(`Fatto: ${n} giorni aggiornati${old?`, tolti ${old} vecchi turni importati dal file .ics`:''}.`);
+  const r=$('#gc-r');if(r)r.innerHTML=GCX?`<div class="rq"><b>Altri ${GCX.length} eventi nel calendario dei turni in questo periodo</b><span class="muted">Non li ha creati l'app (per esempio turni scritti a mano): potrebbero essere doppioni.</span>
+    <span style="white-space:pre-line">${hx(GCX.slice(0,15).map(e=>((e.start&&(e.start.date||e.start.dateTime||'')).slice(0,10).split('-').reverse().join('/'))+' · '+(e.summary||'(senza titolo)')).join('\n'))}${GCX.length>15?'\n…':''}</span>
+    <div class="act"><button class="rm" data-act="gc-x1">Elimina questi ${GCX.length} eventi</button><button data-act="gc-x0">Lasciali</button></div></div>`:''}
 
 /* ---- viste ---- */
 function vOggi(){
@@ -737,8 +849,8 @@ function openSheet(){
   const l=BASE.filter(a=>a.m).slice().sort((a,b)=>a.n<b.n?-1:1);
   $('#list').innerHTML=l.map(a=>`<button data-act="set" data-m="${a.m}" aria-pressed="${a.m===me}">${a.n}<span>${a.m}</span></button>`).join('');
   $('#sheet').hidden=false;}
-let edK=null;
-function openEd(k){if(!me)return;edK=k;const d=kd(k),s=shiftOf(me,d),o=s.cb?s.orig:s;
+let edK=null,edBB;
+function openEd(k){if(!me)return;edK=k;edBB=undefined;const d=kd(k),s=shiftOf(me,d),o=s.cb?s.orig:s;
   const list=shiftList(),known=list.some(x=>x.canon===s.canon);
   const opts=list.map(x=>`<option value="${x.canon}"${x.canon===s.canon?' selected':''}>${x.kind==='t'?`${x.code} - ${x.hm} (${FNAME[x.fascia]})`:x.code}</option>`).join('');
   $('#ed').innerHTML=`<div><h3 id="ed-t">Cambio turno</h3><p>${fmtDL(d)} · ${BASE.find(a=>a.m===me).n}. ${online()?'Salvato nel tuo account.':'Salvato solo su questo telefono.'}</p></div>
@@ -750,6 +862,8 @@ function openEd(k){if(!me)return;edK=k;const d=kd(k),s=shiftOf(me,d),o=s.cb?s.or
    <input type="text" id="ed-x" placeholder="Es. FERIE oppure B12-05:10" autocomplete="off" value="${known?'':(s.canon||'')}"${known?' hidden':''}>
    <label for="ed-c" class="muted">Oppure scambia con un collega (vale per entrambi)</label>
    <select id="ed-c"><option value="">Nessuno scambio</option>${BASE.filter(a=>a.m&&a.m!==me).sort((a,b)=>a.n<b.n?-1:1).map(a=>`<option value="${a.m}"${s.sw&&SW[me][k]===a.m?' selected':''}>${a.n} — ${short(origOf(a.m,d))}</option>`).join('')}</select>
+   ${kidsOn()?`<span class="muted">Viola e Alice</span><div class="chips" id="ed-bb">${[['','No'],['p','Pomeriggio'],['t','Tutto il giorno']].map(([v,l])=>`<button data-act="bb" data-v="${v}" aria-pressed="${(BB[k]||'')===v}">${l}</button>`).join('')}</div>
+   <p class="bbw" id="ed-bbw"${BB[k]?'':' hidden'}>In questo giorno hai le bambine: se cambi turno ricordati di avvisare Simona.</p>`:''}
    ${me===home?`<label for="ed-n" class="muted">Note (solo per te)</label><textarea id="ed-n" rows="2" maxlength="300" placeholder="Es. chiesto a Rossi, in attesa di risposta">${hx(NT[k]||'')}</textarea>`:''}
    <div class="act"><button class="ok" data-act="eds">Salva</button>${s.cb?'<button class="rm" data-act="edr">Ripristina originale</button>':''}<button data-act="edc">Annulla</button></div>
    ${me===home?edExtra(k,d):''}
@@ -911,7 +1025,7 @@ function bkRead(txt){txt=(txt||'').trim();if(!txt)throw 0;
   save();for(const m in o.c)for(const k in o.c[m])touch(m,k);return n}
 function prefs(){try{return Object.assign({m:3,a:true,r:'sera'},JSON.parse(localStorage.getItem('turni-ics')||'{}'))}catch(e){return{m:3,a:true,r:'sera'}}}
 const tlSt=(m,top)=>{['#tl-st','#tl-st2'].forEach(x=>{const e=$(x);if(e)e.textContent=''});const e=$(top?'#tl-st':'#tl-st2');if(e)e.textContent=m};
-function openTools(){if(!me){openSheet();return}const p=prefs(),n=cbCount();
+function openTools(){if(!me){openSheet();return}if(me===home)gcLoad().catch(()=>{});const p=prefs(),n=cbCount();
   const acc=FB.st==='off'?'':FB.st==='in'?`<h2>Il tuo account</h2><p class="tlst" id="tl-sync" style="font-weight:500">${fbLine()}</p>
    <div class="act"><button data-act="fb-out">Esci dall'account</button></div>`
    :FB.st==='out'?`<h2>Salva i cambi online</h2><p class="muted">Con un account ritrovi i tuoi cambi su qualsiasi telefono. Ognuno vede solo i propri.</p>
@@ -926,7 +1040,7 @@ function openTools(){if(!me){openSheet();return}const p=prefs(),n=cbCount();
    <label class="fbtn" style="min-height:48px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;font-weight:700;cursor:pointer">Scegli il file Excel<input type="file" id="up-f" accept=".xlsm,.xlsx" hidden></label>
    <div id="up-r"></div></details>`:'';
   $('#tl').innerHTML=`<div><h3 id="tl-t">${FB.st==='off'?'Calendario e backup':'Account, calendario e backup'}</h3><p>${nameOf(me)} · ${me}</p></div>
-   ${acc}<p class="tlst" id="tl-st" role="status"></p>${upd}
+   ${acc}<p class="tlst" id="tl-st" role="status"></p>${upd}${gcBox()}
    <h2>Aggiungi al calendario del telefono</h2>
    <label class="muted" for="ic-p">Periodo, a partire da oggi</label>
    <select id="ic-p">${[1,2,3,6,12].map(v=>`<option value="${v}"${+p.m===v?' selected':''}>${v===1?'1 mese':v+' mesi'}</option>`).join('')}</select>
@@ -978,6 +1092,13 @@ document.addEventListener('click',e=>{
   const a=t.dataset.act;
   if(a==='tools'){openTools();return}
   if(a==='fb-eye'){const i=$('#fb-p'),on=i.type==='password';i.type=on?'text':'password';t.setAttribute('aria-pressed',String(on));t.setAttribute('aria-label',on?'Nascondi la password':'Mostra la password');t.querySelector('.sl').style.display=on?'':'none';i.focus();return}
+  if(a==='gc-on'){gcSt('Apro Google…');gcAuth().then(()=>gcCals()).then(cs=>{const f=n=>(cs.find(c=>c.summary.toLowerCase()===n)||{});const a1=f('filippo'),b1=f('viola ed alice');
+      gcSet({on:true,ct:a1.id||'',ctn:a1.summary||'',cb:home===KIDS_M&&b1.id||'',cbn:home===KIDS_M&&b1.summary||'',from:key(new Date())});openTools();gcSt('Collegato. Controlla i calendari scelti e premi "Sincronizza".')},e=>gcSt(e&&e.message||'Collegamento non riuscito.'));return}
+  if(a==='gc-cal'){gcAuth().then(()=>gcCals()).then(()=>{gcRead();openTools();gcSt('Elenco aggiornato.')},e=>gcSt(e&&e.message||'Errore'));return}
+  if(a==='gc-sync'){gcAuth().then(()=>gcSync()).catch(e=>gcSt('Interrotto: '+(e&&e.message||'errore')));return}
+  if(a==='gc-off'){gcSet({on:false});try{if(!GC_DEMO&&GC.tok&&google.accounts.oauth2.revoke)google.accounts.oauth2.revoke(GC.tok)}catch(e){}GC.tok=null;GC.cals=null;openTools();tlSt('Google Calendar scollegato: gli eventi già creati restano nel calendario.',true);return}
+  if(a==='gc-x0'){GCX=null;$('#gc-r').innerHTML='';return}
+  if(a==='gc-x1'){const g=gcGet(),l=GCX||[];GCX=null;gcAuth().then(async()=>{for(const ev of l)await gDel(g.ct,ev.id);$('#gc-r').innerHTML='';gcSt('Tolti '+l.length+' eventi.')}).catch(e=>gcSt('Interrotto: '+(e&&e.message||'errore')));return}
   if(a==='up-go'){upGo();return}
   if(a==='up-no'){UPD=null;$('#up-r').innerHTML='';return}
   if(/^fb-/.test(a)){fbDo(a);return}
@@ -989,6 +1110,7 @@ document.addEventListener('click',e=>{
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(ok,fb);else fb();return}
   if(a==='bkf'){dl(`turni-cambi-${key(new Date())}.json`,JSON.stringify({c:CB,s:SW},null,1),'application/json');tlSt('File di backup scaricato.');return}
   if(a==='bki'){doImport($('#bk-t').value);return}
+  if(a==='bb'){edBB=t.dataset.v;document.querySelectorAll('#ed-bb button').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));const w=$('#ed-bbw');if(w)w.hidden=!edBB;return}
   if(a==='chip'){setSel(t.dataset.v);markChips(t.dataset.v);$('#ed-c').value='';return}
   if(a==='edit'){openEd(t.dataset.d);return}
   if(a==='edc'){closeEd();return}
@@ -1014,14 +1136,17 @@ document.addEventListener('click',e=>{
   if(a==='edr'){clearSw(me,edK);setOvr(me,edK,null);closeEd();render();return}
   if(a==='eds'){const v=$('#ed-s').value;let raw=v==='__x'?norm($('#ed-x').value.replace(/[^A-Za-z0-9:.\-À-Úà-ú ]/g,'')):v;
     if(!raw){$('#ed-x').focus();return}
-    const d=kd(edK),c=+$('#ed-c').value||0,mine=origOf(me,d);clearSw(me,edK);
+    const d=kd(edK),c=+$('#ed-c').value||0,mine=origOf(me,d),k0=edK,prev=shiftOf(me,d).canon||'';clearSw(me,edK);
     if(c){clearSw(c,edK);const his=origOf(c,d),same=(his.canon||'')===(mine.canon||'');
       setOvr(me,edK,same?null:(his.canon||''));setOvr(c,edK,same?null:(mine.canon||''));
       if(!same){(SW[me]=SW[me]||{})[edK]=c;(SW[c]=SW[c]||{})[edK]=me;save();touch(me,edK);touch(c,edK)}}
     else setOvr(me,edK,canon(raw)===mine.canon?null:canon(raw));
     if(me===home&&$('#ed-n'))setNt(edK,$('#ed-n').value);
+    if(kidsOn()&&edBB!==undefined)setBb(edK,edBB);
     if(me===home&&$('#xt-n')){const x=xCalc();setXt(edK,x.m>0?x:null)}
-    closeEd();render();return}
+    const chg=(shiftOf(me,d).canon||'')!==prev;closeEd();render();
+    if(me===home){gcAfterSave(k0);if(home===KIDS_M&&BB[k0]&&chg)setTimeout(()=>toast(`Il ${fmtD(d)} hai le bambine: se il cambio le riguarda avvisa Simona.`),3300)}
+    return}
   if(a==='tab'){location.hash=t.dataset.t;return}
   if(a==='pick'){openSheet();return}
   if(a==='aw'){adeWk=kd(t.dataset.d);render();return}
@@ -1044,7 +1169,7 @@ document.addEventListener('input',e=>{if(/^xt-/.test(e.target.id)&&edK){const x=
       if(e.target.id==='ml-sub')ML.mSub=e.target.value;else{ML.mBody=e.target.value;mlFit()}
       if(first){const r=document.createElement('button');r.className='mladd';r.dataset.act='ml-reset';r.textContent='↺ Rigenera il testo dai campi';$('#ml-body').after(r)}return}
     mlRead();mlPrev();return}if(e.target.id==='ed-x'){$('#ed-c').value='';markChips(norm(e.target.value))}if(e.target.id==='flt'){flt=e.target.value.trim().toLowerCase();document.querySelectorAll('tbody tr[data-n]').forEach(r=>{r.hidden=!!flt&&!r.dataset.n.includes(flt)})}});
-document.addEventListener('change',e=>{if(/^xt-[if]$/.test(e.target.id)&&edK){const x=xCalc(),o=$('#xt-t');if(o)o.textContent=x.m?'Straordinario: +'+fmtMin(x.m):''}
+document.addEventListener('change',e=>{if(/^gc-(ct|cb|fr)$/.test(e.target.id))gcRead();if(/^xt-[if]$/.test(e.target.id)&&edK){const x=xCalc(),o=$('#xt-t');if(o)o.textContent=x.m?'Straordinario: +'+fmtMin(x.m):''}
   if(ML&&e.target.closest&&e.target.closest('#ml')){const id=e.target.id;mlRead();
     const pm=/^ml-pm-(\d)$/.exec(id);if(pm){const x=ML.p[+pm[1]];x.m=+e.target.value||0;x.t=x.m?turnoTxt(origOf(x.m,kd(ML.k))):'';renderMail();return}
     if(/^ml-pg-/.test(id)){renderMail();return}
