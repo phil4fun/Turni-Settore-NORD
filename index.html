@@ -225,6 +225,7 @@ td.s.cb{box-shadow:inset 0 0 0 2px var(--brand-ink)}
 .ed input[type=time]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0 12px;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:46px;text-align:center}
 .xtot{font-weight:700;color:var(--brand)}
 .row .nt{font-size:13px;color:var(--brand);margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gci{align-items:flex-start;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 .bbw{margin:0;font-size:14px;color:var(--hol);font-weight:600}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:min(92vw,460px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:600;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -343,7 +344,7 @@ table.adec tbody tr:last-child td{border-bottom:0}
 </style>
 
 <header class="top"><div class="wrap">
-  <div class="brand">Turni Settore Nord<small>Controllo di Esercizio · Superficie</small></div>
+  <div class="brand">Turni Settore Nord<small>Controllo di Esercizio · Superficie · <span id="appVer" title="Versione dell’app">turni-v10</span></small></div>
   <div class="hd-r"><button class="tool" data-act="tools" aria-label="Calendario e backup" title="Calendario e backup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5L12 18l2.5-2.5"/></svg></button>
   <button class="me" id="me" data-act="pick" aria-label="Scegli l'agente"></button></div>
 </div></header>
@@ -598,18 +599,25 @@ async function gApi(method,path,body){
   if(r.status===401){GC.tok=null;const e=new Error('Accesso Google scaduto: riprova.');e.status=401;throw e}
   if(r.status===204)return null;const j=await r.json().catch(()=>null);
   if(!r.ok){const e=new Error((j&&j.error&&j.error.message)||('Errore '+r.status));e.status=r.status;throw e}return j}
-/* anteprima: simula Google Calendar senza contattarlo */
-function gDemo(method,path,body){const cals=[{id:'demo-filippo',summary:'Filippo'},{id:'demo-viola',summary:'Viola ed Alice'},{id:'demo-pers',summary:'Personale'}];
+/* anteprima: simula Google Calendar senza contattarlo (calendario "Lavoro" con i turni creati da uno script) */
+function gDemo(method,path,body){const cals=[{id:'demo-lavoro',summary:'Lavoro'},{id:'demo-viola',summary:'Viola ed Alice'},{id:'demo-pers',summary:'Personale'}];
   if(path.startsWith('/users/me/calendarList'))return Promise.resolve({items:cals});
-  const m=/^\/calendars\/([^/]+)\/events(?:\/([^?]+))?(\?.*)?$/.exec(path);if(!m)return Promise.reject(new Error('demo'));
+  const m=/^\/calendars\/([^/]+)\/events(?:\/([^?]+))?(?:\?(.*))?$/.exec(path);if(!m)return Promise.reject(new Error('demo'));
   const c=decodeURIComponent(m[1]),id=m[2],ev=GC.dv[c]=GC.dv[c]||{},nm=(cals.find(x=>x.id===c)||{}).summary||c;
-  const lg=t=>{GC.log.unshift(nm+': '+t);GC.log.length=Math.min(GC.log.length,12)};
-  if(method==='GET'&&!id){if(c==='demo-filippo'&&!GC.dv.seed){GC.dv.seed=1;const t=key(new Date());
-      ev['old1']={id:'old1',iCalUID:home+'-'+t+'@turni-settore-nord',summary:'Turno importato dal file .ics',start:{date:t}};
-      ev['old2']={id:'old2',iCalUID:'abc@google.com',summary:'SN2 12:30 (scritto a mano)',start:{date:t}}}
-    return Promise.resolve({items:Object.values(ev).filter(x=>x.status!=='cancelled')})}
+  const lg=t=>{GC.log.unshift(nm+': '+t);GC.log.length=Math.min(GC.log.length,15)};
+  if(c==='demo-lavoro'&&!GC.dv.seed){GC.dv.seed=1;const t0=sod(new Date());
+    for(let i=-25;i<=70;i++){const d=add(t0,i),k=key(d),s=origOf(home,d);if(!s.code)continue;const w=gcWant(k,s);
+      ev['scr'+k]=Object.assign({id:'scr'+k,status:'confirmed',description:'Riga '+s.line+(s.kind==='t'?' · '+s.hm+'–'+s.end_hm:'')},w.ev)}
+    let i2=3;while(i2<12&&origOf(home,add(t0,i2)).kind!=='t')i2++;const k2=key(add(t0,i2)),s2=origOf(home,add(t0,i2));if(s2.kind==='t'){ev['scr'+k2].summary='N1 bussolotto';ev['scr'+k2].start={dateTime:k2+'T17:40:00',timeZone:'Europe/Rome'};ev['scr'+k2].end={dateTime:key(add(t0,i2+1))+'T00:10:00',timeZone:'Europe/Rome'}}
+    const k3=key(add(t0,-6));ev['scr'+k3]=Object.assign({},ev['scr'+k3]||{id:'scr'+k3,description:'Riga'},{summary:'FERIE',start:{date:k3},end:{date:key(add(t0,-5))},colorId:'5'});
+    const k4=key(add(t0,5));ev['man1']={id:'man1',status:'confirmed',summary:'N2 seminotte',start:{dateTime:k4+'T12:30:00'},end:{dateTime:k4+'T19:00:00'},colorId:'5'};
+    ev['bar1']={id:'bar1',status:'confirmed',summary:'Barbiere',start:{dateTime:key(add(t0,1))+'T10:00:00'},end:{dateTime:key(add(t0,1))+'T10:30:00'}}}
+  if(method==='GET'&&!id){const q=new URLSearchParams(m[3]||''),a=q.get('timeMin')?new Date(q.get('timeMin')):null,b=q.get('timeMax')?new Date(q.get('timeMax')):null;
+    return Promise.resolve({items:Object.values(ev).filter(x=>{if(x.status==='cancelled')return false;const st=x.start.date?kd(x.start.date):new Date(x.start.dateTime);return(!a||st>=a)&&(!b||st<b)})})}
+  if(method==='PATCH'){if(!ev[id]){const e=new Error('Not Found');e.status=404;return Promise.reject(e)}const o=ev[id];for(const f in body)o[f]=body[f]&&typeof body[f]==='object'&&!Array.isArray(body[f])?Object.fromEntries(Object.entries(Object.assign({},o[f],body[f])).filter(([,v])=>v!=null)):body[f];
+    lg(evDay(o).split('-').reverse().slice(0,2).join('/')+' modificato → '+o.summary);return Promise.resolve(o)}
   if(method==='PUT'){if(!ev[id]){const e=new Error('Not Found');e.status=404;return Promise.reject(e)}ev[id]=Object.assign({id},body);lg('aggiornato '+body.summary);return Promise.resolve(ev[id])}
-  if(method==='POST'){ev[body.id]=body;lg('creato '+body.summary);return Promise.resolve(body)}
+  if(method==='POST'){ev[body.id]=Object.assign({status:'confirmed'},body);lg(evDay(body).split('-').reverse().slice(0,2).join('/')+' creato '+body.summary);return Promise.resolve(body)}
   if(method==='DELETE'){if(!ev[id]||ev[id].status==='cancelled'){const e=new Error('Gone');e.status=410;return Promise.reject(e)}lg('tolto '+(ev[id].summary||id));ev[id].status='cancelled';return Promise.resolve(null)}
   return Promise.reject(new Error('demo'))}
 const gEv=(cal,id)=>`/calendars/${encodeURIComponent(cal)}/events${id?'/'+id:''}`;
@@ -617,56 +625,102 @@ async function gUpsert(cal,id,ev){try{return await gApi('PUT',gEv(cal,id),ev)}ca
 async function gDel(cal,id){try{await gApi('DELETE',gEv(cal,id))}catch(e){if(e.status!==404&&e.status!==410)throw e}}
 const gId=(p,k)=>p+k.replace(/-/g,'');
 const lDT=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate())+'T'+pad(dt.getHours())+':'+pad(dt.getMinutes())+':00';
-function gcTurnoEv(k){const d=kd(k),s=shiftOf(home,d);if(!s.code)return null;
-  const x=XT[k],desc=[s.kind==='t'?FNAME[s.fascia]:subOf(s),s.line?'Riga '+s.line:'',s.sw?'Scambio con '+s.sw:'',s.cb?'Al posto di '+short(s.orig):'',
-    x?'Straordinario +'+fmtMin(x.m)+(x.n?' ('+x.n+')':''):'',NT[k]?'Nota: '+NT[k]:'','— aggiornato da Turni Settore Nord'].filter(Boolean).join('\n');
-  const ev={summary:(s.kind==='t'?s.code+' '+s.hm+'–'+s.end_hm:(s.code==='RIPOSO'?'Riposo':s.code.charAt(0)+s.code.slice(1).toLowerCase()))+(s.cb?' (cambio)':''),
-    description:desc,status:'confirmed',extendedProperties:{private:{tsn:'1'}}};
-  if(s.kind==='t'){ev.start={dateTime:lDT(s.start),timeZone:'Europe/Rome'};ev.end={dateTime:lDT(s.end),timeZone:'Europe/Rome'};ev.transparency='opaque'}
-  else{ev.start={date:k};ev.end={date:key(add(d,1))};ev.transparency='transparent'}return ev}
+/* ---- turni nel calendario, nello stile di Filippo: "N1 bussolotto", "GES-RGR seminotte", giornate intere per VP/VM/RIPOSO… ---- */
+const GSUF=sm=>{const f=fasciaOf(sm);return f!=='altro'?f:sm<660?'mattina':sm<900?'seminotte':sm<990?'verdone':sm<1380?'bussolotto':'notturna'};
+function gTitle(s){if(s.kind==='t'){const c=/^SN\d$/.test(s.code)?'N'+s.code.slice(2):s.code==='RGR'?'GES-RGR':s.code;return c+' '+GSUF(s.sm)}return s.code}
+const GMARK='— dall\'app Turni Settore Nord —';
+function gcWant(k,s){const d=kd(k);s=s||shiftOf(home,d);if(!s.code)return null;const x=XT[k];
+  const extra=[s.sw?'Scambio con '+s.sw:'',s.cb?'Cambio: in tabella '+short(s.orig):'',x?'Straordinario +'+fmtMin(x.m)+(x.n?' ('+x.n+')':''):'',NT[k]?'Nota: '+NT[k]:''].filter(Boolean);
+  const ev={summary:gTitle(s),colorId:s.code==='RIPOSO'?'10':'5'};
+  if(s.kind==='t'){ev.start={dateTime:lDT(s.start),timeZone:'Europe/Rome',date:null};ev.end={dateTime:lDT(s.end),timeZone:'Europe/Rome',date:null};ev.transparency='opaque'}
+  else{ev.start={date:k,dateTime:null,timeZone:null};ev.end={date:key(add(d,1)),dateTime:null,timeZone:null};ev.transparency='transparent'}
+  return{ev,extra,s}}
+const TRX=/^(N\d|SN\d|GES-RGR|RGR|RMS|RIPOSO|VM|VP|VAR-4|LP|FERIE|RC|MALATTIA|MANIFESTAZIONE|STADIO|CONGEDO|PERMESSO)\b/i;
+const isTurnoEv=e=>e&&e.status!=='cancelled'&&(/^tsn\d+$/.test(e.id||'')||/^Riga\b/.test(e.description||'')||TRX.test((e.summary||'').trim()));
+const evDay=e=>!e||!e.start?'':e.start.date?e.start.date:lDT(new Date(e.start.dateTime)).slice(0,10);
+const evWhen=e=>e.start.date?'D'+e.start.date:'T'+lDT(new Date(e.start.dateTime))+'|'+lDT(new Date(e.end.dateTime));
+async function gcFetch(cal,a,b){let out=[],tok='';do{const j=await gApi('GET',gEv(cal)+'?singleEvents=true&maxResults=2500&timeMin='+encodeURIComponent(kd(a).toISOString())+'&timeMax='+encodeURIComponent(kd(b).toISOString())+(tok?'&pageToken='+encodeURIComponent(tok):''));
+    out=out.concat((j&&j.items)||[]);tok=j&&j.nextPageToken}while(tok);return out}
+function gcByDay(list){const by={};for(const e of list)if(isTurnoEv(e)){const k=evDay(e);(by[k]=by[k]||[]).push(e)}return by}
+const gcPick=evs=>evs.find(e=>/^tsn\d+$/.test(e.id))||evs.find(e=>/^Riga\b/.test(e.description||''))||evs[0];
+/* aggiorna il turno di un giorno: modifica l'evento che c'è già (per esempio quello dello script), altrimenti lo crea */
+async function gcDayT(cal,k,evs,soft){const w=gcWant(k);if(!w)return 0;const t=evs&&evs.length?gcPick(evs):null;
+  const base=t?(t.description||'').split('\n'):[];const cut=base.indexOf(GMARK);const keep=(cut>=0?base.slice(0,cut):base).join('\n').trim();
+  const desc=[keep||(w.s.line?'Riga '+w.s.line:''),w.extra.length?GMARK+'\n'+w.extra.join('\n'):''].filter(Boolean).join('\n');
+  if(t){const want=Object.assign({},w.ev,{description:desc});
+    const same=t.summary===want.summary&&evWhen(t)===evWhen({start:{date:want.start.date,dateTime:want.start.dateTime},end:{dateTime:want.end.dateTime}});
+    if(same&&(t.colorId||'')===want.colorId&&(t.description||'')===desc)return 0;
+    /* controllo generale: se nell'app quel giorno non c'è nessun cambio, una differenza viene da una modifica fatta nel calendario: non la sovrascrive */
+    if(soft&&!w.s.cb&&!w.extra.length&&cut<0&&!same)return -1;
+    await gApi('PATCH',gEv(cal,t.id),want);return 1}
+  await gUpsert(cal,gId('tsn'+home,k),Object.assign({},w.ev,{description:desc,extendedProperties:{private:{tsn:'1'}}}));return 1}
 function gcBimbeEv(k){const v=BB[k];if(!v)return null;const s=shiftOf(home,kd(k));
   return{summary:v==='t'?'Viola e Alice con papà':'Viola e Alice: pomeriggio con papà (da scuola)',
-    description:'Turno di papà: '+(s.code?titleOf(s):'—')+(NT[k]?'\nNota: '+NT[k]:'')+'\n— aggiornato da Turni Settore Nord',
+    description:'Turno di papà: '+(s.code?titleOf(s):'—')+(NT[k]?'\nNota: '+NT[k]:'')+'\n'+GMARK,
     start:{date:k},end:{date:key(add(kd(k),1))},transparency:'transparent',status:'confirmed',extendedProperties:{private:{tsn:'1'}}}}
+async function gcDayB(k){const g=gcGet();if(!g.cb||home!==KIDS_M)return;const ev=gcBimbeEv(k),id=gId('vab',k);if(ev)await gUpsert(g.cb,id,ev);else await gDel(g.cb,id)}
 async function gcDay(k){const g=gcGet();
-  if(g.ct&&(!g.from||k>=g.from)){const ev=gcTurnoEv(k),id=gId('tsn'+home,k);if(ev)await gUpsert(g.ct,id,ev);else await gDel(g.ct,id)}
-  if(g.cb&&home===KIDS_M){const ev=gcBimbeEv(k),id=gId('vab',k);if(ev)await gUpsert(g.cb,id,ev);else await gDel(g.cb,id)}}
+  if(g.ct&&(!g.from||k>=g.from)){const list=await gcFetch(g.ct,k,key(add(kd(k),1)));await gcDayT(g.ct,k,gcByDay(list)[k]||[])}
+  await gcDayB(k)}
 /* dopo "Salva": aggiorna i calendari Google per quel giorno (chiamata dentro il tocco) */
 function gcAfterSave(k){const g=gcGet();if(!g.on||me!==home)return;
   gcAuth().then(()=>gcDay(k)).then(()=>toast('Google Calendar aggiornato'),e=>toast('Google Calendar non aggiornato: '+(e&&e.message||'errore')))}
 let TT=0;function toast(m){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.appendChild(e)}
   e.textContent=m;e.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>e.classList.remove('on'),m.length>60?6500:3200)}
-function gcBox(){if(me!==home)return '';const g=gcGet(),st='<p class="tlst" id="gc-st" role="status"></p>';
-  const demo=GC_DEMO?'<p class="muted"><b>Anteprima:</b> Google non viene contattato, i calendari e le operazioni sono simulati.</p>':'';
-  if(!g.on)return `<h2>Google Calendar</h2>${demo}<p class="muted">Collega il tuo Google Calendar: ogni volta che premi Salva, il turno (con cambi, note e straordinari)${home===KIDS_M?' e i giorni con Viola e Alice si aggiornano':' si aggiorna'} subito nel calendario che scegli. Niente doppioni: ogni giorno ha un solo evento, che viene modificato.</p>
-   <div class="act"><button class="ok" data-act="gc-on">Collega Google Calendar</button></div>${st}`;
-  const cal=(id,v,nm)=>`<select id="${id}"><option value="">Non usare</option>${(GC.cals||(v?[{id:v,summary:nm||v}]:[])).map(c=>`<option value="${hx(c.id)}"${c.id===v?' selected':''}>${hx(c.summary)}</option>`).join('')}</select>`;
-  return `<h2>Google Calendar</h2>${demo}
-   <label class="muted" for="gc-ct">Calendario dei turni</label>${cal('gc-ct',g.ct,g.ctn)}
-   ${home===KIDS_M?`<label class="muted" for="gc-cb">Calendario delle bambine</label>${cal('gc-cb',g.cb,g.cbn)}`:''}
-   <label class="muted" for="gc-fr">Turni nel calendario a partire dal</label><input type="date" id="gc-fr" value="${hx(g.from||key(new Date()))}">
-   <div class="act"><button class="ok" data-act="gc-sync">Sincronizza i prossimi 2 mesi</button></div>
-   <div class="act"><button data-act="gc-cal">Ricarica l'elenco dei calendari</button><button data-act="gc-off">Scollega</button></div>${st}<div id="gc-r"></div>
-   ${GC_DEMO&&GC.log.length?`<details class="rst"><summary>Operazioni simulate · ${GC.log.length}</summary><p class="muted" style="white-space:pre-line">${hx(GC.log.join('\n'))}</p></details>`:''}`}
 const gcSt=m=>{const e=$('#gc-st');if(e)e.textContent=m};
 function gcRead(){const ct=$('#gc-ct'),cb=$('#gc-cb')||{value:'',options:[],selectedIndex:-1},fr=$('#gc-fr');if(!ct)return gcGet();const nm=sel=>sel.value?sel.options[sel.selectedIndex].text:'';
   return gcSet({ct:ct.value,cb:cb.value,ctn:nm(ct),cbn:nm(cb),from:/^\d{4}-\d{2}-\d{2}$/.test(fr.value)?fr.value:''})}
 async function gcCals(){const j=await gApi('GET','/users/me/calendarList?minAccessRole=writer&maxResults=250');GC.cals=(j&&j.items||[]).map(c=>({id:c.id,summary:c.summaryOverride||c.summary}));return GC.cals}
-let GCX=null;
+let GCX=null,GCI=null;
 async function gcSync(){const g=gcRead();if(!g.ct&&!g.cb){gcSt('Scegli almeno un calendario.');return}
-  const t=key(new Date()),a=g.from&&g.from>t?g.from:t,days=[];for(let d=kd(a),i=0;i<61;i++,d=add(d,1))days.push(key(d));
-  let n=0,old=0;GCX=null;gcSt('Aggiorno 0 / '+days.length+'…');
-  for(const k of days){await gcDay(k);n++;if(n%5===0)gcSt('Aggiorno '+n+' / '+days.length+'…')}
-  for(const k in BB)if(k<a&&k>=t)await gcDay(k);
-  if(g.ct){const j=await gApi('GET',gEv(g.ct)+'?singleEvents=true&maxResults=2500&timeMin='+encodeURIComponent(kd(a).toISOString())+'&timeMax='+encodeURIComponent(add(kd(a),61).toISOString()));
-    const mine=new RegExp('^tsn'+home+'\\d{8}$'),oth=[];
-    for(const ev of (j&&j.items)||[]){if(ev.status==='cancelled'||mine.test(ev.id))continue;
-      if(/@turni-settore-nord$/.test(ev.iCalUID||'')){await gDel(g.ct,ev.id);old++}else oth.push(ev)}
-    if(oth.length)GCX=oth}
-  gcSt(`Fatto: ${n} giorni aggiornati${old?`, tolti ${old} vecchi turni importati dal file .ics`:''}.`);
-  const r=$('#gc-r');if(r)r.innerHTML=GCX?`<div class="rq"><b>Altri ${GCX.length} eventi nel calendario dei turni in questo periodo</b><span class="muted">Non li ha creati l'app (per esempio turni scritti a mano): potrebbero essere doppioni.</span>
-    <span style="white-space:pre-line">${hx(GCX.slice(0,15).map(e=>((e.start&&(e.start.date||e.start.dateTime||'')).slice(0,10).split('-').reverse().join('/'))+' · '+(e.summary||'(senza titolo)')).join('\n'))}${GCX.length>15?'\n…':''}</span>
-    <div class="act"><button class="rm" data-act="gc-x1">Elimina questi ${GCX.length} eventi</button><button data-act="gc-x0">Lasciali</button></div></div>`:''}
+  const t=key(new Date()),a=g.from&&g.from>t?g.from:t,b=key(add(kd(a),61));let n=0,ch=0,old=0,df=0;GCX=null;
+  if(g.ct){gcSt('Leggo il calendario…');const list=await gcFetch(g.ct,a,b);
+    for(const e of list)if(/@turni-settore-nord$/.test(e.iCalUID||'')&&!/^tsn\d+$/.test(e.id)&&e.status!=='cancelled'){await gDel(g.ct,e.id);old++;e.status='cancelled'}
+    const by=gcByDay(list),dup=[];
+    for(let d=kd(a);key(d)<b;d=add(d,1)){const k=key(d),evs=(by[k]||[]).filter(e=>e.status!=='cancelled');const r1=await gcDayT(g.ct,k,evs,true);if(r1>0)ch++;else if(r1<0)df++;n++;
+      if(evs.length>1){const t0=gcPick(evs);evs.forEach(e=>{if(e!==t0)dup.push(e)})}if(n%10===0)gcSt('Controllo '+n+' giorni…')}
+    if(dup.length)GCX=dup}
+  if(g.cb&&home===KIDS_M)for(const k in BB)if(k>=t)await gcDayB(k);
+  gcSt(`Fatto: controllati ${n} giorni, ${ch?ch+' aggiornati':'nessuno da aggiornare'}${old?`, tolti ${old} vecchi turni importati dal file .ics`:''}.${df?` ${df} ${df===1?'giorno è diverso':'giorni sono diversi'} perché ${df===1?'cambiato':'cambiati'} nel calendario: ${df===1?"non l'ho toccato":'non li ho toccati'}, usa "Leggi i cambi dal calendario" per ${df===1?'portarlo':'portarli'} nell'app.`:''}`);
+  const r=$('#gc-r');if(r)r.innerHTML=GCX?`<div class="rq"><b>${GCX.length} ${GCX.length===1?'turno doppio':'turni doppi'} nel calendario</b><span class="muted">In questi giorni c'è più di un evento di turno. L'app tiene il primo (quello dello script) e ti propone di togliere questi:</span>
+    <span style="white-space:pre-line">${hx(GCX.slice(0,15).map(e=>evDay(e).split('-').reverse().join('/')+' · '+(e.summary||'(senza titolo)')).join('\n'))}${GCX.length>15?'\n…':''}</span>
+    <div class="act"><button class="rm" data-act="gc-x1">Togli ${GCX.length===1?'questo evento':'questi '+GCX.length+' eventi'}</button><button data-act="gc-x0">Lasciali</button></div></div>`:''}
+/* dal calendario all'app: legge i turni del calendario e propone come cambi i giorni diversi */
+function gParse(e){const t=(e.summary||'').trim().toUpperCase().replace(/\s+/g,' ');const m=TRX.exec(t);if(!m)return null;let w=m[1];
+  if(/^N\d$/.test(w))w='S'+w;if(w==='GES-RGR')w='RGR';
+  if(e.start&&e.start.dateTime){const st=new Date(e.start.dateTime),h=pad(st.getHours())+':'+pad(st.getMinutes());
+    if(/^(SN\d|RGR|RMS)$/.test(w))return w+'-'+h;if(w==='FERIE'||ALL.has(w))return w;return (w+' '+h).slice(0,24)}
+  if(/^(SN\d|RGR|RMS)$/.test(w))return null;return norm(t).slice(0,24)}
+async function gcImp(){const g=gcRead(),a=($('#gc-i1')||{}).value,b=($('#gc-i2')||{}).value;
+  if(!g.ct){gcSt('Scegli prima il calendario dei turni.');return}if(!/^\d{4}-\d{2}-\d{2}$/.test(a)||!/^\d{4}-\d{2}-\d{2}$/.test(b)||b<a){gcSt('Controlla le date.');return}
+  gcSt('Leggo il calendario…');const by=gcByDay(await gcFetch(g.ct,a,key(add(kd(b),1))));GCI=[];
+  for(const k of Object.keys(by).sort()){if(k<a||k>b)continue;const e=gcPick(by[k]),p=gParse(e);if(!p)continue;const cur=shiftOf(home,kd(k));
+    if(canon(p)!==(cur.canon||''))GCI.push({k,p:canon(p),cal:e.summary||'',app:cur.code?titleOf(cur):'—'})}
+  const r=$('#gc-ir');gcSt(GCI.length?'':'Nessuna differenza: l\'app e il calendario dicono la stessa cosa.');
+  if(r)r.innerHTML=GCI.length?`<div class="rq"><b>${GCI.length} ${GCI.length===1?'giorno diverso':'giorni diversi'} tra calendario e app</b><span class="muted">Spunta quelli giusti nel calendario: diventano cambi nell'app (il calendario non viene toccato).</span>
+    ${GCI.map((x,i)=>`<label class="ck gci"><input type="checkbox" data-i="${i}" checked><span><b>${fmtD(kd(x.k))}</b> · calendario: ${hx(x.cal)}<br><span class="muted">nell'app: ${hx(x.app)}</span></span></label>`).join('')}
+    <div class="act"><button class="ok" data-act="gc-ia">Porta nell'app i giorni spuntati</button><button data-act="gc-ix">Annulla</button></div></div>`:''}
+function gcImpApply(){const sel=[...document.querySelectorAll('#gc-ir input[type=checkbox]')].filter(c=>c.checked).map(c=>GCI[+c.dataset.i]);let n=0;
+  for(const x of sel){if(SW[home]&&SW[home][x.k])clearSw(home,x.k);const o=origOf(home,kd(x.k)).canon||'';setOvr(home,x.k,x.p===o?null:x.p);n++}
+  GCI=null;$('#gc-ir').innerHTML='';render();gcSt(n?`Portati nell'app ${n} ${n===1?'cambio':'cambi'}.`:'Nessun giorno spuntato.')}
+function gcBox(){if(me!==home)return '';const g=gcGet(),st='<p class="tlst" id="gc-st" role="status"></p>';
+  const demo=GC_DEMO?'<p class="muted"><b>Anteprima:</b> Google non viene contattato, i calendari e le operazioni sono simulati.</p>':'';
+  if(!g.on)return `<h2>Google Calendar</h2>${demo}<p class="muted">Collega il tuo Google Calendar: ogni volta che premi Salva, l'app corregge il turno di quel giorno nel calendario che scegli (modifica l'evento che c'è già, per esempio quello creato dal tuo script, invece di crearne un altro)${home===KIDS_M?' e aggiorna i giorni con Viola e Alice':''}.</p>
+   <div class="act"><button class="ok" data-act="gc-on">Collega Google Calendar</button></div>${st}`;
+  const cal=(id,v,nm)=>`<select id="${id}"><option value="">Non usare</option>${(GC.cals||(v?[{id:v,summary:nm||v}]:[])).map(c=>`<option value="${hx(c.id)}"${c.id===v?' selected':''}>${hx(c.summary)}</option>`).join('')}</select>`;
+  const t=new Date(),i1=key(new Date(t.getFullYear(),t.getMonth()-1,1));
+  return `<h2>Google Calendar</h2>${demo}
+   <label class="muted" for="gc-ct">Calendario dei turni</label>${cal('gc-ct',g.ct,g.ctn)}
+   ${home===KIDS_M?`<label class="muted" for="gc-cb">Calendario delle bambine</label>${cal('gc-cb',g.cb,g.cbn)}`:''}
+   <p class="muted">Quando premi Salva su un giorno, l'app modifica il turno già presente nel calendario (titolo come "N1 bussolotto", colore giallo o verde per il riposo) e aggiunge cambio, nota e straordinario nella descrizione.</p>
+   <label class="muted" for="gc-fr">Modifica il calendario a partire dal</label><input type="date" id="gc-fr" value="${hx(g.from||key(new Date()))}">
+   <div class="act"><button class="ok" data-act="gc-sync">Controlla i prossimi 2 mesi</button></div>
+   <div class="act"><button data-act="gc-cal">Ricarica l'elenco dei calendari</button><button data-act="gc-off">Scollega</button></div>${st}<div id="gc-r"></div>
+   <details class="rst"><summary>Leggi i cambi dal calendario</summary>
+    <p class="muted">Se hai cambiato un turno direttamente nel calendario, l'app lo confronta con quello che sa lei e ti propone di portarlo nell'app.</p>
+    <div class="xs"><label><span class="muted">Dal</span><input type="date" id="gc-i1" value="${i1}"></label><label><span class="muted">Al</span><input type="date" id="gc-i2" value="${key(add(t,60))}"></label></div>
+    <div class="act"><button class="ok" data-act="gc-imp">Confronta</button></div><div id="gc-ir"></div></details>
+   ${GC_DEMO&&GC.log.length?`<details class="rst"><summary>Operazioni simulate · ${GC.log.length}</summary><p class="muted" style="white-space:pre-line">${hx(GC.log.join('\n'))}</p></details>`:''}`}
 
 /* ---- viste ---- */
 function vOggi(){
@@ -839,7 +893,7 @@ function render(){
   const guest=home&&me&&me!==home?`<div class="cms" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><span>Stai vedendo i turni di <b>${nameOf(me)}</b></span><button class="btn" style="min-height:40px" data-act="home">Torna a ${nameOf(home)}</button></div>`:'';
   $('#view').innerHTML=guest+({oggi:vOggi,settimana:vSett,mese:vMese,cerca:vCerca,tabella:vTab,ade:vAde})[tab]()+`<p class="muted foot">Dati aggiornati il ${D.updated}<br><b>© 2026 Filippo D'Angelo</b> · <button class="lnk" data-act="info">Info</button>${FB.st!=='off'?`<br><span id="sync">${fbLine()}</span>`:''}</p>`;
 }
-function openInfo(){$('#inf').innerHTML=`<div><h3 id="inf-t">Turni Settore Nord</h3><p>Controllo di Esercizio · Superficie</p></div>
+function openInfo(){$('#inf').innerHTML=`<div><h3 id="inf-t">Turni Settore Nord</h3><p>Controllo di Esercizio · Superficie · versione ${$('#appVer').textContent}</p></div>
    <p>Ideata e realizzata da <b>Filippo D'Angelo</b>.<br><b>© 2026 Filippo D'Angelo</b> · tutti i diritti riservati.</p>
    <div class="rq"><b>Turnazione</b><span class="muted">Aggiornata al ${D.updated}. Ogni settimana gli agenti scalano di una riga, come nel foglio Excel.</span></div>
    <div class="rq"><b>Guide</b><a href="guida-registrazione.pdf" target="_blank" rel="noopener">Account e salvataggio dei cambi (PDF)</a><a href="guida-email.pdf" target="_blank" rel="noopener">Email per la sala quadri (PDF)</a></div>
@@ -1092,11 +1146,14 @@ document.addEventListener('click',e=>{
   const a=t.dataset.act;
   if(a==='tools'){openTools();return}
   if(a==='fb-eye'){const i=$('#fb-p'),on=i.type==='password';i.type=on?'text':'password';t.setAttribute('aria-pressed',String(on));t.setAttribute('aria-label',on?'Nascondi la password':'Mostra la password');t.querySelector('.sl').style.display=on?'':'none';i.focus();return}
-  if(a==='gc-on'){gcSt('Apro Google…');gcAuth().then(()=>gcCals()).then(cs=>{const f=n=>(cs.find(c=>c.summary.toLowerCase()===n)||{});const a1=f('filippo'),b1=f('viola ed alice');
+  if(a==='gc-on'){gcSt('Apro Google…');gcAuth().then(()=>gcCals()).then(cs=>{const f=n=>(cs.find(c=>c.summary.toLowerCase()===n)||{});const a1=['lavoro','turni','filippo'].map(f).find(x=>x.id)||{},b1=f('viola ed alice');
       gcSet({on:true,ct:a1.id||'',ctn:a1.summary||'',cb:home===KIDS_M&&b1.id||'',cbn:home===KIDS_M&&b1.summary||'',from:key(new Date())});openTools();gcSt('Collegato. Controlla i calendari scelti e premi "Sincronizza".')},e=>gcSt(e&&e.message||'Collegamento non riuscito.'));return}
   if(a==='gc-cal'){gcAuth().then(()=>gcCals()).then(()=>{gcRead();openTools();gcSt('Elenco aggiornato.')},e=>gcSt(e&&e.message||'Errore'));return}
   if(a==='gc-sync'){gcAuth().then(()=>gcSync()).catch(e=>gcSt('Interrotto: '+(e&&e.message||'errore')));return}
   if(a==='gc-off'){gcSet({on:false});try{if(!GC_DEMO&&GC.tok&&google.accounts.oauth2.revoke)google.accounts.oauth2.revoke(GC.tok)}catch(e){}GC.tok=null;GC.cals=null;openTools();tlSt('Google Calendar scollegato: gli eventi già creati restano nel calendario.',true);return}
+  if(a==='gc-imp'){gcAuth().then(()=>gcImp()).catch(e=>gcSt('Interrotto: '+(e&&e.message||'errore')));return}
+  if(a==='gc-ia'){gcImpApply();return}
+  if(a==='gc-ix'){GCI=null;$('#gc-ir').innerHTML='';return}
   if(a==='gc-x0'){GCX=null;$('#gc-r').innerHTML='';return}
   if(a==='gc-x1'){const g=gcGet(),l=GCX||[];GCX=null;gcAuth().then(async()=>{for(const ev of l)await gDel(g.ct,ev.id);$('#gc-r').innerHTML='';gcSt('Tolti '+l.length+' eventi.')}).catch(e=>gcSt('Interrotto: '+(e&&e.message||'errore')));return}
   if(a==='up-go'){upGo();return}
