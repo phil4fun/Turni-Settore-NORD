@@ -344,7 +344,7 @@ table.adec tbody tr:last-child td{border-bottom:0}
 </style>
 
 <header class="top"><div class="wrap">
-  <div class="brand">Turni Settore Nord<small>Controllo di Esercizio · Superficie · <span id="appVer" title="Versione dell’app">turni-v10</span></small></div>
+  <div class="brand">Turni Settore Nord<small>Controllo di Esercizio · Superficie · <span id="appVer" title="Versione dell’app">turni-v11</span></small></div>
   <div class="hd-r"><button class="tool" data-act="tools" aria-label="Calendario e backup" title="Calendario e backup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5L12 18l2.5-2.5"/></svg></button>
   <button class="me" id="me" data-act="pick" aria-label="Scegli l'agente"></button></div>
 </div></header>
@@ -581,6 +581,7 @@ function gcGet(){try{return Object.assign({},GC0,JSON.parse(localStorage.getItem
 function gcSet(o){const g=Object.assign(gcGet(),o);try{localStorage.setItem('turni-gcal',JSON.stringify(g))}catch(e){}
   if(online())FB.m.setDoc(FB.ref,{gcal:g},{merge:true}).catch(()=>{});return g}
 const GC={tok:null,exp:0,cli:null,cals:null,log:[],dv:{}};
+try{const c=JSON.parse(localStorage.getItem('turni-gcals')||'null');if(Array.isArray(c))GC.cals=c.filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id,summary:String(x.summary||x.id)}))}catch(e){}
 function gcLoad(){if(GC_DEMO||(window.google&&google.accounts&&google.accounts.oauth2))return Promise.resolve();
   if(GC.lp)return GC.lp;return GC.lp=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=ok;sc.onerror=()=>{GC.lp=null;ko(new Error('Non riesco a caricare l\'accesso Google.'))};document.head.appendChild(sc)})}
 const gcOk=()=>GC.tok&&Date.now()<GC.exp-60000;
@@ -670,7 +671,7 @@ let TT=0;function toast(m){let e=$('#toast');if(!e){e=document.createElement('di
 const gcSt=m=>{const e=$('#gc-st');if(e)e.textContent=m};
 function gcRead(){const ct=$('#gc-ct'),cb=$('#gc-cb')||{value:'',options:[],selectedIndex:-1},fr=$('#gc-fr');if(!ct)return gcGet();const nm=sel=>sel.value?sel.options[sel.selectedIndex].text:'';
   return gcSet({ct:ct.value,cb:cb.value,ctn:nm(ct),cbn:nm(cb),from:/^\d{4}-\d{2}-\d{2}$/.test(fr.value)?fr.value:''})}
-async function gcCals(){const j=await gApi('GET','/users/me/calendarList?minAccessRole=writer&maxResults=250');GC.cals=(j&&j.items||[]).map(c=>({id:c.id,summary:c.summaryOverride||c.summary}));return GC.cals}
+async function gcCals(){const j=await gApi('GET','/users/me/calendarList?minAccessRole=writer&maxResults=250');GC.cals=(j&&j.items||[]).map(c=>({id:c.id,summary:c.summaryOverride||c.summary}));try{localStorage.setItem('turni-gcals',JSON.stringify(GC.cals))}catch(e){}return GC.cals}
 let GCX=null,GCI=null;
 async function gcSync(){const g=gcRead();if(!g.ct&&!g.cb){gcSt('Scegli almeno un calendario.');return}
   const t=key(new Date()),a=g.from&&g.from>t?g.from:t,b=key(add(kd(a),61));let n=0,ch=0,old=0,df=0;GCX=null;
@@ -1150,7 +1151,7 @@ document.addEventListener('click',e=>{
       gcSet({on:true,ct:a1.id||'',ctn:a1.summary||'',cb:home===KIDS_M&&b1.id||'',cbn:home===KIDS_M&&b1.summary||'',from:key(new Date())});openTools();gcSt('Collegato. Controlla i calendari scelti e premi "Sincronizza".')},e=>gcSt(e&&e.message||'Collegamento non riuscito.'));return}
   if(a==='gc-cal'){gcAuth().then(()=>gcCals()).then(()=>{gcRead();openTools();gcSt('Elenco aggiornato.')},e=>gcSt(e&&e.message||'Errore'));return}
   if(a==='gc-sync'){gcAuth().then(()=>gcSync()).catch(e=>gcSt('Interrotto: '+(e&&e.message||'errore')));return}
-  if(a==='gc-off'){gcSet({on:false});try{if(!GC_DEMO&&GC.tok&&google.accounts.oauth2.revoke)google.accounts.oauth2.revoke(GC.tok)}catch(e){}GC.tok=null;GC.cals=null;openTools();tlSt('Google Calendar scollegato: gli eventi già creati restano nel calendario.',true);return}
+  if(a==='gc-off'){gcSet({on:false});try{if(!GC_DEMO&&GC.tok&&google.accounts.oauth2.revoke)google.accounts.oauth2.revoke(GC.tok)}catch(e){}GC.tok=null;GC.cals=null;try{localStorage.removeItem('turni-gcals')}catch(e){}openTools();tlSt('Google Calendar scollegato: gli eventi già creati restano nel calendario.',true);return}
   if(a==='gc-imp'){gcAuth().then(()=>gcImp()).catch(e=>gcSt('Interrotto: '+(e&&e.message||'errore')));return}
   if(a==='gc-ia'){gcImpApply();return}
   if(a==='gc-ix'){GCI=null;$('#gc-ir').innerHTML='';return}
