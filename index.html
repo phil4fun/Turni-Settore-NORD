@@ -368,7 +368,7 @@ table.adec td.x2.one{height:60px}
 </style>
 
 <header class="top"><div class="wrap">
-  <div class="brand">Turni Settore Nord<small>Controllo di Esercizio · Superficie · <span id="appVer" title="Versione dell’app">turni-v13</span></small></div>
+  <div class="brand">Turni Settore Nord<small>Controllo di Esercizio · Superficie · <span id="appVer" title="Versione dell’app">turni-v14</span></small></div>
   <div class="hd-r"><button class="tool" data-act="tools" aria-label="Calendario e backup" title="Calendario e backup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5L12 18l2.5-2.5"/></svg></button>
   <button class="me" id="me" data-act="pick" aria-label="Scegli l'agente"></button></div>
 </div></header>
@@ -1107,7 +1107,7 @@ function mlGo(app){mlRead();const t=mlFinal(),to=ML.f.to||'';
   mlMark();
   const q=cc.slice(1)+(cc?'&':'')+'subject='+encodeURIComponent(t.sub)+'&body='+encodeURIComponent(t.body);
   if(app==='ol'&&!isPhone()){/* sul PC l'app Outlook ignora i dati: si usa Outlook sul web, gia compilato */
-    window.open('https://outlook.office.com/mail/deeplink/compose?to='+encodeURIComponent(to)+'&'+q,'_blank','noopener');
+    window.open('https://outlook.cloud.microsoft/mail/deeplink/compose?to='+encodeURIComponent(to)+'&'+q,'_blank','noopener');
     $('#ml-st').textContent='Si apre Outlook nel browser con l\'email già pronta. Se preferisci l\'app Outlook del PC usa "Altra app email" (deve essere la tua app email predefinita).';return}
   location.href=app==='ol'?'ms-outlook://compose?to='+encodeURIComponent(to)+'&'+q:'mailto:'+encodeURIComponent(to)+'?'+q;
   $('#ml-st').textContent=app==='ol'?'Se Outlook non si apre, controlla che sia installato oppure usa "Altra app email".':''}
