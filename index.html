@@ -122,6 +122,16 @@ h2:first-child{margin-top:4px}
 .sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .sum div{display:flex;justify-content:space-between;align-items:baseline;border-radius:10px;padding:8px 12px;font-size:15px}
 .sum b{font:700 20px var(--display)}
+.annw{overflow-x:auto}
+table.ann{border-collapse:collapse;width:100%;min-width:0;font-size:15px}
+table.ann th,table.ann td{position:static;background:none;border:0;border-bottom:1px solid rgba(128,128,128,.28);padding:8px 4px;height:auto;min-width:0;text-align:right;color:inherit}
+table.ann th:first-child{text-align:left}
+table.ann tbody th{font-weight:400}
+table.ann thead th{font-weight:700}
+table.ann td{font:700 18px var(--display)}
+.annm div{display:flex;gap:10px;padding:6px 0;font-size:14px}
+.annm b{flex:0 0 84px;text-transform:capitalize}
+.btn[disabled]{opacity:.35}
 /* cerca */
 select{width:100%;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0 12px;font:inherit;font-size:17px}
 .res{display:grid;gap:6px}
@@ -368,7 +378,7 @@ table.adec td.x2.one{height:60px}
 </style>
 
 <header class="top"><div class="wrap">
-  <div class="brand">Turni Settore Nord<small>Controllo di Esercizio · Superficie · <span id="appVer" title="Versione dell’app">turni-v15</span></small></div>
+  <div class="brand">Turni Settore Nord<small>Controllo di Esercizio · Superficie · <span id="appVer" title="Versione dell’app">turni-v16</span></small></div>
   <div class="hd-r"><button class="tool" data-act="tools" aria-label="Calendario e backup" title="Calendario e backup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5L12 18l2.5-2.5"/></svg></button>
   <button class="me" id="me" data-act="pick" aria-label="Scegli l'agente"></button></div>
 </div></header>
@@ -456,7 +466,9 @@ function mk(d,line,raw){
     return{d,line,kind:'t',code:m[1],sm,start,end,fascia:fasciaOf(sm),over:(sm+DUR)>=1440,hm:hm(sm),end_hm:hm(sm+DUR),canon:canon(raw)}}
   return{d,line,kind:'a',code:s,fascia:s==='RIPOSO'?'riposo':ALL.has(s)?'altro':'assenza',canon:s};
 }
-function origOf(matr,d){const l=lineOf(matr,d);return mk(d,l,l?rawFor(l,d):'')}
+/* prima dell'app (ottobre 2026) niente turni da tabella: si vedono solo le assenze segnate. Si torna indietro fino a gennaio 2025 */
+const APP0=new Date(2026,9,1),MIN0=new Date(2025,0,1);
+function origOf(matr,d){const l=lineOf(matr,d);return mk(d,l,l&&sod(d)>=APP0?rawFor(l,d):'')}
 function shiftOf(matr,d){const orig=origOf(matr,d);const o=ovr(matr,d);if(o==null)return orig;
   const s=mk(d,orig.line,o);s.cb=1;s.orig=orig;const w=SW[matr]&&SW[matr][key(d)];if(w)s.sw=nameOf(w);return s}
 const nameOf=m=>{const a=BASE.find(x=>x.m===+m);return a?a.n:String(m)};
@@ -595,7 +607,7 @@ const route=()=>{const h=(location.hash||'').slice(1);tab=TABS.some(t=>t[0]===h)
 /* ---- componenti ---- */
 function needMe(){return `<div class="empty"><b>Scegli un agente</b>Per vedere i turni serve sapere di chi.<br><button class="cta" data-act="pick">Scegli</button></div>`}
 function dayRow(s,today){const h=holName(s.d),k=key(s.d),mine=me&&me===home,rq=mine&&RQ[k],xt=mine&&XT[k],nt=mine&&NT[k],bb=mine&&home===KIDS_M&&BB[k];
-  const sub=[subOf(s),h,s.sw?'scambio con '+s.sw:'',s.cb?'al posto di '+short(s.orig):'',xt?'straordinario +'+fmtMin(xt.m):'',bb?(bb==='t'?'con le bambine':'bambine il pomeriggio'):''].filter(Boolean).join(' · ');
+  const sub=[subOf(s),h,s.sw?'scambio con '+s.sw:'',s.cb&&s.orig.kind!=='n'?'al posto di '+short(s.orig):'',xt?'straordinario +'+fmtMin(xt.m):'',bb?(bb==='t'?'con le bambine':'bambine il pomeriggio'):''].filter(Boolean).join(' · ');
   return `<div class="row f-${s.fascia}${today?' is-today':''}" data-act="edit" data-d="${key(s.d)}" role="button" tabindex="0" aria-label="${fmtDL(s.d)}: ${titleOf(s)}. Tocca per segnare un cambio"><div class="dd"><span>${DAY[wkIdx(s.d)]}</span><b>${s.d.getDate()}</b></div>
   <div><div class="t">${titleOf(s)}</div><div class="s">${sub}</div>${nt?`<div class="nt">${hx(nt)}</div>`:''}</div>${rq?`<span class="tag st-${rq.s}">${RQL[rq.s]}</span>`:s.cb?'<span class="tag cb">Cambio</span>':h?'<span class="tag">Festa</span>':'<span></span>'}</div>`}
 function weekNav(){const e=add(wk,6);const cur=wk.getTime()===mon(new Date()).getTime();
@@ -812,34 +824,48 @@ const szCls=c=>{const w=Math.max(...c.split(' ').map(x=>x.length));return w>6?' 
 function cellLbl(s){if(s.kind==='t'){const c=shortCode(s.code);return `<span class="c${szCls(c)}">${hx(c)}</span><span class="h">${s.hm}</span>${s.free?`<span class="h">${s.end_hm}</span>`:''}`}
   if(s.kind!=='a')return '<span class="c"></span>';const c=s.code==='RIPOSO'?'Riposo':shortCode(s.code);
   return `<span class="c${szCls(c)}">${hx(c)}</span>`}
+/* tipo di assenza per i riepiloghi: RC e RC FERIE contano come ferie */
+const assOf=s=>s.code==='LP'?'LP':s.fascia==='assenza'?(/^RC\b/.test(s.code)?'FERIE':s.code):'';
+const ASSL=[['FERIE','Ferie'],['MALATTIA','Malattia'],['CONGEDO PARENTALE','Congedo parentale'],['MALATTIA BAMBINO','Malattia bambino'],['LP','Libero con paga']];
+function vAnni(){const Y=[],now=new Date().getFullYear();
+  for(let y=MIN0.getFullYear();y<=now;y++){const t={},m=[];let n=0;
+    for(let d=new Date(y,0,1);d.getFullYear()===y;d=add(d,1)){let a=assOf(shiftOf(me,d));if(!a)continue;if(!ASSL.some(x=>x[0]===a))a='ALTRE';
+      t[a]=(t[a]||0)+1;const q=m[d.getMonth()]=m[d.getMonth()]||{};q[a]=(q[a]||0)+1;n++}
+    if(n||y===now)Y.push({y,t,m,n})}
+  if(!Y.some(x=>x.n))return '';
+  const L=ASSL.concat(Y.some(x=>x.t.ALTRE)?[['ALTRE','Altre assenze']]:[]);
+  return `<h2>Assenze per anno</h2><div class="card annw"><table class="ann"><thead><tr><th scope="col">Assenza</th>${Y.map(x=>`<th scope="col">${x.y}</th>`).join('')}</tr></thead><tbody>${L.map(([k,l])=>`<tr><th scope="row">${l}</th>${Y.map(x=>`<td>${x.t[k]||'–'}</td>`).join('')}</tr>`).join('')}</tbody></table>
+   ${Y.slice().reverse().map(x=>x.n?`<details class="rst"><summary>${x.y} mese per mese</summary><div class="annm">${x.m.map((q,i)=>q?`<div><b>${MONL[i]}</b><span>${L.filter(z=>q[z[0]]).map(z=>`${z[1]} ${q[z[0]]}`).join(' · ')}</span></div>`:'').join('')}</div></details>`:'').join('')}</div>
+   <p class="muted">Giorni presi o già segnati fino al 31 dicembre. RC conta nelle ferie.</p>`}
 function vMese(){
   const f=mo,gs=mon(f),today=sod(new Date()).getTime(),cnt={},ass={};let cells='',ore=0,fest=0,dom=0,xm=0;const xl=[];
   for(let i=0;i<42;i++){const d=add(gs,i),inn=d.getMonth()===f.getMonth(),s=me?shiftOf(me,d):mk(d,0,''),h=holName(d);
     if(inn&&me){cnt[s.fascia]=(cnt[s.fascia]||0)+1;
       if(s.kind==='t'){ore+=s.dur||DUR;if(h)fest++;if(wkIdx(d)===6)dom++}
-      if(s.fascia==='assenza')ass[s.code]=(ass[s.code]||0)+1;
+      const as=assOf(s);if(as)ass[as]=(ass[as]||0)+1;
       const xt=me===home&&XT[key(d)];if(xt){xm+=xt.m;xl.push([d,xt,s])}}
     const c=cellLbl(s);
     cells+=`<button class="cell f-${me?s.fascia:'altro'}${inn?'':' out'}${h?' hol':''}${d.getTime()===today?' is-today':''}${selDay===key(d)?' sel':''}${me&&s.cb?' cb':''}" data-act="day" data-d="${key(d)}" aria-label="${fmtDL(d)}"><span class="n">${d.getDate()}</span>${me?c:''}</button>`}
   let det='';
   if(me){const sd=selDay?selDay.split('-').map(Number):null;const d=sd?new Date(sd[0],sd[1]-1,sd[2]):null;
-    if(d){const s=shiftOf(me,d),h=holName(d);det=`<div class="detail f-${s.fascia}"><b>${fmtDL(d)}${h?' · '+h:''}</b><div>${titleOf(s)}${subOf(s)?' · '+subOf(s):''}</div>${s.cb?`<div><b style="font-size:15px">${s.sw?'Scambio con '+s.sw:'Cambio turno'}</b> · al posto di ${short(s.orig)}</div>`:''}<button class="cta" style="margin-top:10px;min-height:42px" data-act="edit" data-d="${key(d)}">${s.cb?'Modifica il cambio':'Segna un cambio turno'}</button></div>`}
+    if(d){const s=shiftOf(me,d),h=holName(d);det=`<div class="detail f-${s.fascia}"><b>${fmtDL(d)}${h?' · '+h:''}</b><div>${titleOf(s)}${subOf(s)?' · '+subOf(s):''}</div>${s.cb&&s.orig.kind!=='n'?`<div><b style="font-size:15px">${s.sw?'Scambio con '+s.sw:'Cambio turno'}</b> · al posto di ${short(s.orig)}</div>`:''}<button class="cta" style="margin-top:10px;min-height:42px" data-act="edit" data-d="${key(d)}">${d<APP0?(s.cb?'Modifica l\'assenza':'Segna un\'assenza'):s.cb?'Modifica il cambio':'Segna un cambio turno'}</button></div>`}
     else det=`<div class="detail card muted">Tocca un giorno per vedere il dettaglio.</div>`}
-  const ord=[['riposo','Riposi'],['mattina','Mattine'],['seminotte','Seminotte'],['verdone','Verdone'],['bussolotto','Bussolotto'],['notturna','Notturne'],['FERIE','Ferie'],['MALATTIA','Malattia'],['CONGEDO PARENTALE','Congedo parentale'],['MALATTIA BAMBINO','Malattia bambino'],['altro','Altre giornate']];
+  const ord=[['riposo','Riposo'],['mattina','Mattina'],['seminotte','Seminotte'],['verdone','Verdone'],['bussolotto','Bussolotto'],['notturna','Notturna'],['FERIE','Ferie'],['MALATTIA','Malattia'],['CONGEDO PARENTALE','Congedo parentale'],['MALATTIA BAMBINO','Malattia bambino'],['altro','Altre giornate']];
   const cap=x=>x.charAt(0)+x.slice(1).toLowerCase();
   const xTxt=xl.map(([d,x,s])=>`${fmtD(d)}: +${fmtMin(x.m)}${s.kind==='t'?` (turno ${s.code} ${s.hm}-${s.end_hm}${x.i?', inizio '+x.i:''}${x.f?', fine '+x.f:''})`:''}${x.n?' · '+x.n:''}`);
   ML_XTXT=xl.length?`Straordinari di ${MONL[f.getMonth()].toLowerCase()} ${f.getFullYear()} · totale ${fmtMin(xm)}\n`+xTxt.join('\n'):'';
   const xBox=xl.length?`<h2>Straordinari del mese · ${fmtMin(xm)}</h2><div class="card xl">${xTxt.map(t=>`<div>${hx(t)}</div>`).join('')}<div class="act" style="display:flex;margin-top:6px"><button class="cta" style="margin:0;min-height:42px" data-act="xcopy">Copia l'elenco</button></div></div>`:'';
-  const altre=Object.keys(ass).filter(k=>!ord.some(o=>o[0]===k)).reduce((t,k)=>t+ass[k],0);
-  const sum=me?`<h2>Riepilogo del mese</h2><div class="sum">${ord.map(([k,l])=>{const n=k===k.toUpperCase()?(ass[k]||0):(cnt[k]||0);return `<div class="f-${k===k.toUpperCase()?'assenza':k}"><span>${l}</span><b>${n}</b></div>`}).join('')}${altre?`<div class="f-assenza"><span>Altre assenze</span><b>${altre}</b></div>`:''}</div>
+  const old=f<APP0,altre=Object.keys(ass).filter(k=>k!=='LP'&&!ord.some(o=>o[0]===k)).reduce((t,k)=>t+ass[k],0);
+  const sum=!me?'':old?`<h2>Assenze del mese</h2><div class="sum">${ASSL.concat(altre?[['','Altre assenze']]:[]).map(([k,l])=>`<div class="f-assenza"><span>${l}</span><b>${k?ass[k]||0:altre}</b></div>`).join('')}</div>
+   <p class="muted">I turni partono da ottobre 2026, quando è nata l'app: per i mesi prima trovi solo le assenze.</p>`+xBox:`<h2>Riepilogo del mese</h2><div class="sum">${ord.map(([k,l])=>{const n=k===k.toUpperCase()?(ass[k]||0):(cnt[k]||0);return `<div class="f-${k===k.toUpperCase()?'assenza':k}"><span>${l}</span><b>${n}</b></div>`}).join('')}${altre?`<div class="f-assenza"><span>Altre assenze</span><b>${altre}</b></div>`:''}</div>
    <h2>Ore e giornate</h2><div class="sum"><div class="f-altro"><span>Ore di turno</span><b>${Math.floor(ore/60)} h${ore%60?' '+ore%60:''}</b></div>
    <div class="f-altro"><span>Turni</span><b>${Math.round(ore/DUR)}</b></div><div class="f-altro"><span>Festivi lavorati</span><b>${fest}</b></div><div class="f-altro"><span>Domeniche lavorate</span><b>${dom}</b></div>${me===home?`<div class="f-altro"><span>Straordinario</span><b>${xm?fmtMin(xm):'0'}</b></div>`:''}
 </div>
-   <p class="muted">Ore calcolate a 6 h 30 per ogni turno con orario. VP, VM, VAR-4 e LP non entrano nel conteggio delle ore.</p>`+xBox:'';
+   <p class="muted">Ore calcolate a 6 h 30 per ogni turno con orario. VP, VM, VAR-4 e LP non entrano nel conteggio delle ore.</p>`+xBox;
   const curM=f.getFullYear()===new Date().getFullYear()&&f.getMonth()===new Date().getMonth();
-  return `<div class="nav"><button class="btn" data-act="mp" aria-label="Mese precedente">‹</button><div class="lbl">${MONL[f.getMonth()]} ${f.getFullYear()}</div>
+  return `<div class="nav"><button class="btn" data-act="mp" aria-label="Mese precedente"${f<=MIN0?' disabled':''}>‹</button><div class="lbl">${MONL[f.getMonth()]} ${f.getFullYear()}</div>
    <button class="btn" data-act="mn" aria-label="Mese successivo">›</button>${curM?'':'<button class="btn today" data-act="mt">Oggi</button>'}</div>
-   <div class="dow">${DAY.map(x=>`<span>${x.slice(0,3)}</span>`).join('')}</div><div class="mgrid">${cells}</div>${det}${sum}${me?'':needMe()}`}
+   <div class="dow">${DAY.map(x=>`<span>${x.slice(0,3)}</span>`).join('')}</div><div class="mgrid">${cells}</div>${det}${sum}${me?vAnni():needMe()}`}
 function shiftList(){const set=new Map();
   D.grid.forEach(r=>r.forEach(c=>c.forEach(raw=>{if(!raw)return;const k=canon(raw);if(!set.has(k)){const s=mk(new Date(2026,0,5),0,raw);set.set(k,s)}})));
   return [...set.values()].sort((a,b)=>(a.kind==='t'?0:1)-(b.kind==='t'?0:1)||(a.code<b.code?-1:a.code>b.code?1:0)||((a.sm||0)-(b.sm||0)))}
@@ -1299,8 +1325,8 @@ document.addEventListener('click',e=>{
   if(a==='home'){me=home;render();return}
   if(a==='set'){me=home=+t.dataset.m;try{localStorage.setItem('turni-matr',String(me))}catch(x){}$('#sheet').hidden=true}
   if(a==='wp'||a==='wn'||a==='wt')qDay='';
-  if(a==='wp')wk=add(wk,-7); if(a==='wn')wk=add(wk,7); if(a==='wt')wk=mon(new Date());
-  if(a==='mp'){mo=new Date(mo.getFullYear(),mo.getMonth()-1,1);selDay=null}
+  if(a==='wp'&&wk>MIN0)wk=add(wk,-7); if(a==='wn')wk=add(wk,7); if(a==='wt')wk=mon(new Date());
+  if(a==='mp'&&mo>MIN0){mo=new Date(mo.getFullYear(),mo.getMonth()-1,1);selDay=null}
   if(a==='mn'){mo=new Date(mo.getFullYear(),mo.getMonth()+1,1);selDay=null}
   if(a==='mt'){const n=new Date();mo=new Date(n.getFullYear(),n.getMonth(),1);selDay=null}
   if(a==='day')selDay=t.dataset.d;
