@@ -378,7 +378,7 @@ table.adec td.x2.one{height:60px}
 </style>
 
 <header class="top"><div class="wrap">
-  <div class="brand">Turni Settore Nord<small>Controllo di Esercizio · Superficie · <span id="appVer" title="Versione dell’app">turni-v16</span></small></div>
+  <div class="brand">Turni Settore Nord<small>Controllo di Esercizio · Superficie · <span id="appVer" title="Versione dell’app">turni-v17</span></small></div>
   <div class="hd-r"><button class="tool" data-act="tools" aria-label="Calendario e backup" title="Calendario e backup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5L12 18l2.5-2.5"/></svg></button>
   <button class="me" id="me" data-act="pick" aria-label="Scegli l'agente"></button></div>
 </div></header>
@@ -466,8 +466,9 @@ function mk(d,line,raw){
     return{d,line,kind:'t',code:m[1],sm,start,end,fascia:fasciaOf(sm),over:(sm+DUR)>=1440,hm:hm(sm),end_hm:hm(sm+DUR),canon:canon(raw)}}
   return{d,line,kind:'a',code:s,fascia:s==='RIPOSO'?'riposo':ALL.has(s)?'altro':'assenza',canon:s};
 }
-/* prima dell'app (ottobre 2026) niente turni da tabella: si vedono solo le assenze segnate. Si torna indietro fino a gennaio 2025 */
-const APP0=new Date(2026,9,1),MIN0=new Date(2025,0,1);
+/* prima di gennaio 2026 niente turni da tabella: si vedono solo le assenze segnate. Si torna indietro fino a gennaio 2025.
+   Da CAMBI0 (nascita dell'app) si segnano i cambi: prima i turni sono quelli della tabella attuale */
+const APP0=new Date(2026,0,1),CAMBI0=new Date(2026,9,1),MIN0=new Date(2025,0,1);
 function origOf(matr,d){const l=lineOf(matr,d);return mk(d,l,l&&sod(d)>=APP0?rawFor(l,d):'')}
 function shiftOf(matr,d){const orig=origOf(matr,d);const o=ovr(matr,d);if(o==null)return orig;
   const s=mk(d,orig.line,o);s.cb=1;s.orig=orig;const w=SW[matr]&&SW[matr][key(d)];if(w)s.sw=nameOf(w);return s}
@@ -857,7 +858,7 @@ function vMese(){
   const xBox=xl.length?`<h2>Straordinari del mese · ${fmtMin(xm)}</h2><div class="card xl">${xTxt.map(t=>`<div>${hx(t)}</div>`).join('')}<div class="act" style="display:flex;margin-top:6px"><button class="cta" style="margin:0;min-height:42px" data-act="xcopy">Copia l'elenco</button></div></div>`:'';
   const old=f<APP0,altre=Object.keys(ass).filter(k=>k!=='LP'&&!ord.some(o=>o[0]===k)).reduce((t,k)=>t+ass[k],0);
   const sum=!me?'':old?`<h2>Assenze del mese</h2><div class="sum">${ASSL.concat(altre?[['','Altre assenze']]:[]).map(([k,l])=>`<div class="f-assenza"><span>${l}</span><b>${k?ass[k]||0:altre}</b></div>`).join('')}</div>
-   <p class="muted">I turni partono da ottobre 2026, quando è nata l'app: per i mesi prima trovi solo le assenze.</p>`+xBox:`<h2>Riepilogo del mese</h2><div class="sum">${ord.map(([k,l])=>{const n=k===k.toUpperCase()?(ass[k]||0):(cnt[k]||0);return `<div class="f-${k===k.toUpperCase()?'assenza':k}"><span>${l}</span><b>${n}</b></div>`}).join('')}${altre?`<div class="f-assenza"><span>Altre assenze</span><b>${altre}</b></div>`:''}</div>
+   <p class="muted">I turni partono da gennaio 2026: per i mesi prima trovi solo le assenze.</p>`+xBox:`<h2>Riepilogo del mese</h2>${f<CAMBI0?'<p class="muted" style="margin:0 0 8px">Turni della tabella: i cambi fatti prima di ottobre 2026 compaiono solo se li segni.</p>':''}<div class="sum">${ord.map(([k,l])=>{const n=k===k.toUpperCase()?(ass[k]||0):(cnt[k]||0);return `<div class="f-${k===k.toUpperCase()?'assenza':k}"><span>${l}</span><b>${n}</b></div>`}).join('')}${altre?`<div class="f-assenza"><span>Altre assenze</span><b>${altre}</b></div>`:''}</div>
    <h2>Ore e giornate</h2><div class="sum"><div class="f-altro"><span>Ore di turno</span><b>${Math.floor(ore/60)} h${ore%60?' '+ore%60:''}</b></div>
    <div class="f-altro"><span>Turni</span><b>${Math.round(ore/DUR)}</b></div><div class="f-altro"><span>Festivi lavorati</span><b>${fest}</b></div><div class="f-altro"><span>Domeniche lavorate</span><b>${dom}</b></div>${me===home?`<div class="f-altro"><span>Straordinario</span><b>${xm?fmtMin(xm):'0'}</b></div>`:''}
 </div>
